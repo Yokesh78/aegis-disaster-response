@@ -1,0 +1,259 @@
+{
+  "mission_id": "CHENNAI_MICHAUNG_2023",
+  "generated_utc": "2026-12-01T05:58:09.697266Z",
+  "model_used": "gemini-3.8-flash",
+  "offline_fallback_used": false,
+  "summary": "Assessed 4 zones across 34 tracked UAV detections. Top priority: Velachery (Ward 177) (64.7/100).",
+  "total_people_detected": 9,
+  "total_vehicles_detected": 19,
+  "total_buildings_detected": 6,
+  "flooded_buildings_total": 4,
+  "blocked_road_segments_total": 4,
+  "recommendations": [
+    {
+      "rank": 1,
+      "zone_id": "Z1",
+      "zone_name": "Velachery (Ward 177)",
+      "priority_score": 64.69,
+      "score_breakdown": {
+        "people_score": 18.75,
+        "vulnerability_score": 0.0,
+        "flood_score": 20.94,
+        "inaccessibility_score": 15.0,
+        "hand_score": 10.0,
+        "total_score": 64.69,
+        "weights": {
+          "people_detected": 0.3,
+          "vulnerability_facilities": 0.22,
+          "flood_severity": 0.23,
+          "inaccessibility": 0.15,
+          "hand_susceptibility": 0.1
+        }
+      },
+      "accessibility_status": "isolated",
+      "nearest_facility": "Velachery Government Hospital",
+      "route_distance_m": null,
+      "route_coords": [],
+      "flooded_buildings": 3,
+      "blocked_roads": 4,
+      "people_detected": 5,
+      "population_exposed": 0,
+      "mean_hand_m": 0.0,
+      "hand_susceptibility": 1.0,
+      "allocated_resources": {
+        "rescue_boats": 2,
+        "airlift_sorties": 1,
+        "medical_units": 0,
+        "road_crews": 0
+      },
+      "eta_minutes": 8.6,
+      "eta_assumptions": "8m prep + 1.20 km airlift @ 120 km/h",
+      "resource_deployment": [
+        "Deploy 2 swift-water rescue boat(s) for waterborne evacuation",
+        "Dispatch 1 helicopter airlift sortie for isolated casualty extraction"
+      ],
+      "evidence_ids": [
+        "DET_0001",
+        "DET_0088",
+        "DET_0057",
+        "DET_0033",
+        "DET_0015",
+        "DET_0128",
+        "DET_0253",
+        "DET_0075",
+        "DET_0061",
+        "DET_0303",
+        "DET_0308",
+        "DET_0099"
+      ],
+      "rationale": "Velachery (Ward 177) (Z1) scored 64.7/100 with 5 detected people, 100% flood coverage (severity 3/4), and isolated road access from Velachery Government Hospital (evidence: DET_0001, DET_0088, DET_0057, DET_0033, DET_0015).",
+      "why_ranked_above_next": "Ranked +34.3 pts above Pallikaranai Marsh Edge (Ward 189) (Z2) due to higher combined people count (5 vs 4) and flood impact (100% vs 22%).",
+      "needs_human_review": true
+    },
+    {
+      "rank": 2,
+      "zone_id": "Z2",
+      "zone_name": "Pallikaranai Marsh Edge (Ward 189)",
+      "priority_score": 30.39,
+      "score_breakdown": {
+        "people_score": 15.0,
+        "vulnerability_score": 0.0,
+        "flood_score": 7.3,
+        "inaccessibility_score": 2.25,
+        "hand_score": 5.84,
+        "total_score": 30.39,
+        "weights": {
+          "people_detected": 0.3,
+          "vulnerability_facilities": 0.22,
+          "flood_severity": 0.23,
+          "inaccessibility": 0.15,
+          "hand_susceptibility": 0.1
+        }
+      },
+      "accessibility_status": "accessible",
+      "nearest_facility": "Velachery Government Hospital",
+      "route_distance_m": 107.6,
+      "route_coords": [
+        [
+          12.9743221,
+          80.2214148
+        ],
+        [
+          12.9747288,
+          80.2214148
+        ],
+        [
+          12.975226,
+          80.2214148
+        ]
+      ],
+      "flooded_buildings": 0,
+      "blocked_roads": 4,
+      "people_detected": 4,
+      "population_exposed": 0,
+      "mean_hand_m": 2.49,
+      "hand_susceptibility": 0.584,
+      "allocated_resources": {
+        "rescue_boats": 0,
+        "airlift_sorties": 0,
+        "medical_units": 1,
+        "road_crews": 0
+      },
+      "eta_minutes": 8.2,
+      "eta_assumptions": "8m prep + 0.11 km road transit @ 35 km/h",
+      "resource_deployment": [
+        "Dispatch 1 mobile medical & triage unit via passable route"
+      ],
+      "evidence_ids": [
+        "DET_0119",
+        "DET_0137",
+        "DET_0146",
+        "DET_0118",
+        "DET_0159",
+        "DET_0163",
+        "DET_0098",
+        "DET_0034",
+        "DET_0109",
+        "DET_0307",
+        "DET_0309",
+        "DET_0326"
+      ],
+      "rationale": "Pallikaranai Marsh Edge (Ward 189) (Z2) scored 30.4/100 with 4 detected people, 22% flood coverage (severity 2/4), and accessible road access from Velachery Government Hospital (evidence: DET_0119, DET_0137, DET_0146, DET_0118, DET_0159).",
+      "why_ranked_above_next": "Ranked +17.2 pts above Adyar Canal Bank (Ward 174) (Z3) due to higher combined people count (4 vs 0) and flood impact (22% vs 5%).",
+      "needs_human_review": true
+    },
+    {
+      "rank": 3,
+      "zone_id": "Z3",
+      "zone_name": "Adyar Canal Bank (Ward 174)",
+      "priority_score": 13.15,
+      "score_breakdown": {
+        "people_score": 0.0,
+        "vulnerability_score": 0.0,
+        "flood_score": 2.75,
+        "inaccessibility_score": 2.25,
+        "hand_score": 8.15,
+        "total_score": 13.15,
+        "weights": {
+          "people_detected": 0.3,
+          "vulnerability_facilities": 0.22,
+          "flood_severity": 0.23,
+          "inaccessibility": 0.15,
+          "hand_susceptibility": 0.1
+        }
+      },
+      "accessibility_status": "accessible",
+      "nearest_facility": "Adyar Corporation Relief Centre",
+      "route_distance_m": 83.3,
+      "route_coords": [
+        [
+          12.9743221,
+          80.221
+        ],
+        [
+          12.9747288,
+          80.221
+        ]
+      ],
+      "flooded_buildings": 0,
+      "blocked_roads": 1,
+      "people_detected": 0,
+      "population_exposed": 0,
+      "mean_hand_m": 1.11,
+      "hand_susceptibility": 0.815,
+      "allocated_resources": {
+        "rescue_boats": 0,
+        "airlift_sorties": 0,
+        "medical_units": 0,
+        "road_crews": 0
+      },
+      "eta_minutes": 8.1,
+      "eta_assumptions": "8m prep + 0.08 km road transit @ 35 km/h",
+      "resource_deployment": [
+        "Assign reconnaissance & relief supply check (no heavy unit required)"
+      ],
+      "evidence_ids": [],
+      "rationale": "Adyar Canal Bank (Ward 174) (Z3) scored 13.2/100 with 0 detected people, 5% flood coverage (severity 1/4), and accessible road access from Adyar Corporation Relief Centre (evidence: SAR_FLOOD_MASK).",
+      "why_ranked_above_next": "Ranked +8.1 pts above Saidapet Corridor (Ward 140) (Z4) due to higher combined people count (0 vs 0) and flood impact (5% vs 0%).",
+      "needs_human_review": false
+    },
+    {
+      "rank": 4,
+      "zone_id": "Z4",
+      "zone_name": "Saidapet Corridor (Ward 140)",
+      "priority_score": 5.1,
+      "score_breakdown": {
+        "people_score": 0.0,
+        "vulnerability_score": 0.0,
+        "flood_score": 0.0,
+        "inaccessibility_score": 2.25,
+        "hand_score": 2.85,
+        "total_score": 5.1,
+        "weights": {
+          "people_detected": 0.3,
+          "vulnerability_facilities": 0.22,
+          "flood_severity": 0.23,
+          "inaccessibility": 0.15,
+          "hand_susceptibility": 0.1
+        }
+      },
+      "accessibility_status": "accessible",
+      "nearest_facility": "Velachery Government Hospital",
+      "route_distance_m": 59.4,
+      "route_coords": [
+        [
+          12.9743221,
+          80.2214148
+        ],
+        [
+          12.9747288,
+          80.2214148
+        ]
+      ],
+      "flooded_buildings": 0,
+      "blocked_roads": 0,
+      "people_detected": 0,
+      "population_exposed": 0,
+      "mean_hand_m": 4.29,
+      "hand_susceptibility": 0.285,
+      "allocated_resources": {
+        "rescue_boats": 0,
+        "airlift_sorties": 0,
+        "medical_units": 0,
+        "road_crews": 0
+      },
+      "eta_minutes": 8.1,
+      "eta_assumptions": "8m prep + 0.06 km road transit @ 35 km/h",
+      "resource_deployment": [
+        "Assign reconnaissance & relief supply check (no heavy unit required)"
+      ],
+      "evidence_ids": [
+        "DET_0108",
+        "DET_0342"
+      ],
+      "rationale": "Saidapet Corridor (Ward 140) (Z4) scored 5.1/100 with 0 detected people, 0% flood coverage (severity 0/4), and accessible road access from Velachery Government Hospital (evidence: DET_0108, DET_0342).",
+      "why_ranked_above_next": null,
+      "needs_human_review": false
+    }
+  ]
+}

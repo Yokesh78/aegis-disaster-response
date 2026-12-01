@@ -1,0 +1,962 @@
+{
+  "is_synthetic_scenario": true,
+  "region": "Chennai (Cyclone Michaung 2023)",
+  "crs": "EPSG:32644",
+  "data_provenance": [
+    {
+      "input": "Chennai Region Config",
+      "source": "config/chennai.yaml (EPSG:32644, Adyar/Cooum/Kosasthalaiyar, Buckingham Canal, Pallikaranai)",
+      "data_type": "real",
+      "licence": "MIT / Greater Chennai Corp",
+      "known_limits": "6-ward subset configured for Cyclone Michaung 2023 evaluation."
+    },
+    {
+      "input": "UAV Video (8-class)",
+      "source": "data/sample/uav_mission.mp4 (1280x720, 90 frames, Velachery/Pallikaranai)",
+      "data_type": "synthetic",
+      "licence": "MIT (project-generated)",
+      "known_limits": "Idealized terrain/target textures; heuristic detector, not trained on held-out aerial data."
+    },
+    {
+      "input": "UAV Telemetry & Position Adapter",
+      "source": "data/sample/telemetry.csv (uav_telemetry; android_gnss_log & navic_api ready)",
+      "data_type": "simulated",
+      "licence": "MIT (project-generated)",
+      "known_limits": "GPS-labeled with \u00b11.2m GNSS & \u00b10.35deg attitude noise; NavIC never labeled unless logged."
+    },
+    {
+      "input": "Chennai SAR & NRSC NDEM",
+      "source": "data/sample/sat_pre_sar.npy & sat_post_sar.npy",
+      "data_type": "simulated",
+      "licence": "MIT (simulated) / Copernicus Sentinel-1 CC-BY & NRSC NDEM (real)",
+      "known_limits": "Simulated SAR lacks speckle/layover; real Michaung + NRSC NDEM loader ready in data/real/."
+    },
+    {
+      "input": "DEM & HAND Layer",
+      "source": "damage/hand_dem.py (simulated Chennai marsh DEM)",
+      "data_type": "simulated",
+      "licence": "MIT (simulated) / SRTM or CartoDEM (real)",
+      "known_limits": "Simulated coastal slope unless real DEM supplied in data/real/dem.npy."
+    },
+    {
+      "input": "Clay v1.5 Sentinel-2 Embeddings",
+      "source": "embeddings/clay_h3_index.py (H3 res-9 + FAISS/NumPy index)",
+      "data_type": "simulated",
+      "licence": "Apache-2.0 (Clay) / Copernicus Sentinel-2 (real)",
+      "known_limits": "Deterministic spectral-spatial projection on simulated S2 patches unless data/real/s2_*.npy supplied."
+    },
+    {
+      "input": "Chennai Hospitals & Relief Centres",
+      "source": "OSM Overpass (chennai_offline_cache) + data/chennai/relief_centres.csv",
+      "data_type": "simulated",
+      "licence": "ODbL (OpenStreetMap)",
+      "known_limits": "Falls back to cached Chennai-only facilities when offline; relief_centres.csv placeholder ready."
+    },
+    {
+      "input": "Reference Landmarks",
+      "source": "data/sample/landmarks.json (N=15)",
+      "data_type": "synthetic",
+      "licence": "MIT",
+      "known_limits": "Independent Android GNSS fixes if supplied; otherwise derived from simulator ground truth."
+    }
+  ],
+  "position_adapter": {
+    "active_provider": "uav_telemetry",
+    "gnss_constellation": "GPS",
+    "navic_api": {
+      "available": false,
+      "source": "navic_api",
+      "gnss_constellation": null,
+      "fixes": [],
+      "note": "NavIC API placeholder: configure NAVIC_API_URL or supply an Android/NMEA log with IRNSS."
+    }
+  },
+  "chennai_facilities": {
+    "source": "chennai_offline_cache",
+    "overpass_count": 3,
+    "custom_relief_centres_count": 0
+  },
+  "georeferencing": {
+    "sample_size": 15,
+    "mean_error_m": 1.215,
+    "median_error_m": 1.278,
+    "rmse_m": 1.27,
+    "p90_error_m": 1.688,
+    "max_error_m": 1.806,
+    "within_10m_count": 15,
+    "within_10m_pct": 100.0,
+    "passes_10m_target": true,
+    "ablation_no_attitude_mean_m": 13.057,
+    "per_landmark_errors_m": [
+      {
+        "landmark_id": "LM01",
+        "name": "Landmark B01 (f5)",
+        "frame": 5,
+        "est_lat": 12.9753957,
+        "est_lon": 80.2204551,
+        "true_lat": 12.9754068,
+        "true_lon": 80.220447,
+        "error_m": 1.515,
+        "no_attitude_error_m": 14.548
+      },
+      {
+        "landmark_id": "LM02",
+        "name": "Landmark B02 (f5)",
+        "frame": 5,
+        "est_lat": 12.9754374,
+        "est_lon": 80.2206847,
+        "true_lat": 12.975452,
+        "true_lon": 80.2206774,
+        "error_m": 1.806,
+        "no_attitude_error_m": 15.783
+      },
+      {
+        "landmark_id": "LM03",
+        "name": "Landmark B03 (f5)",
+        "frame": 5,
+        "est_lat": 12.9751714,
+        "est_lon": 80.2205472,
+        "true_lat": 12.9751808,
+        "true_lon": 80.2205392,
+        "error_m": 1.358,
+        "no_attitude_error_m": 13.154
+      },
+      {
+        "landmark_id": "LM04",
+        "name": "Landmark B10 (f5)",
+        "frame": 5,
+        "est_lat": 12.9750369,
+        "est_lon": 80.2210541,
+        "true_lat": 12.9750452,
+        "true_lon": 80.2210461,
+        "error_m": 1.266,
+        "no_attitude_error_m": 12.977
+      },
+      {
+        "landmark_id": "LM05",
+        "name": "Landmark TW01 (f5)",
+        "frame": 5,
+        "est_lat": 12.9752433,
+        "est_lon": 80.220786,
+        "true_lat": 12.9752531,
+        "true_lon": 80.2207788,
+        "error_m": 1.34,
+        "no_attitude_error_m": 13.768
+      },
+      {
+        "landmark_id": "LM06",
+        "name": "Landmark CAR02 (f5)",
+        "frame": 5,
+        "est_lat": 12.9753713,
+        "est_lon": 80.2211173,
+        "true_lat": 12.9753796,
+        "true_lon": 80.2211106,
+        "error_m": 1.174,
+        "no_attitude_error_m": 15.642
+      },
+      {
+        "landmark_id": "LM07",
+        "name": "Landmark TRK01 (f5)",
+        "frame": 5,
+        "est_lat": 12.9750357,
+        "est_lon": 80.2205018,
+        "true_lat": 12.9750452,
+        "true_lon": 80.2204931,
+        "error_m": 1.416,
+        "no_attitude_error_m": 13.083
+      },
+      {
+        "landmark_id": "LM08",
+        "name": "Landmark BOAT01 (f5)",
+        "frame": 5,
+        "est_lat": 12.975405,
+        "est_lon": 80.2206204,
+        "true_lat": 12.9754158,
+        "true_lon": 80.2206129,
+        "error_m": 1.45,
+        "no_attitude_error_m": 14.887
+      },
+      {
+        "landmark_id": "LM09",
+        "name": "Landmark BOAT02 (f5)",
+        "frame": 5,
+        "est_lat": 12.9751536,
+        "est_lon": 80.2208229,
+        "true_lat": 12.9751627,
+        "true_lon": 80.2208157,
+        "error_m": 1.278,
+        "no_attitude_error_m": 13.274
+      },
+      {
+        "landmark_id": "LM10",
+        "name": "Landmark B01 (f15)",
+        "frame": 15,
+        "est_lat": 12.975403,
+        "est_lon": 80.2204512,
+        "true_lat": 12.9754068,
+        "true_lon": 80.220447,
+        "error_m": 0.621,
+        "no_attitude_error_m": 10.397
+      },
+      {
+        "landmark_id": "LM11",
+        "name": "Landmark B02 (f15)",
+        "frame": 15,
+        "est_lat": 12.9754464,
+        "est_lon": 80.2206824,
+        "true_lat": 12.975452,
+        "true_lon": 80.2206774,
+        "error_m": 0.825,
+        "no_attitude_error_m": 11.315
+      },
+      {
+        "landmark_id": "LM12",
+        "name": "Landmark B03 (f15)",
+        "frame": 15,
+        "est_lat": 12.9751764,
+        "est_lon": 80.220542,
+        "true_lat": 12.9751808,
+        "true_lon": 80.2205392,
+        "error_m": 0.576,
+        "no_attitude_error_m": 10.219
+      },
+      {
+        "landmark_id": "LM13",
+        "name": "Landmark B04 (f15)",
+        "frame": 15,
+        "est_lat": 12.975369,
+        "est_lon": 80.2213745,
+        "true_lat": 12.9753796,
+        "true_lon": 80.2213871,
+        "error_m": 1.804,
+        "no_attitude_error_m": 15.389
+      },
+      {
+        "landmark_id": "LM14",
+        "name": "Landmark B10 (f15)",
+        "frame": 15,
+        "est_lat": 12.9750367,
+        "est_lon": 80.2210487,
+        "true_lat": 12.9750452,
+        "true_lon": 80.2210461,
+        "error_m": 0.986,
+        "no_attitude_error_m": 10.774
+      },
+      {
+        "landmark_id": "LM15",
+        "name": "Landmark TW01 (f15)",
+        "frame": 15,
+        "est_lat": 12.975247,
+        "est_lon": 80.2207829,
+        "true_lat": 12.9752531,
+        "true_lon": 80.2207788,
+        "error_m": 0.811,
+        "no_attitude_error_m": 10.642
+      }
+    ],
+    "independent_landmarks": false,
+    "same_simulator_provenance": true,
+    "provenance_note": "Landmarks and simulated telemetry originate from the same physical flight simulator (place Android GNSS CSV in data/chennai/android_gnss_landmarks.csv for independent eval).",
+    "monte_carlo": {
+      "trials_per_regime": 250,
+      "regimes": [
+        {
+          "regime": "Nominal",
+          "trials": 250,
+          "gnss_sigma_m": 1.2,
+          "alt_sigma_m": 0.4,
+          "att_sigma_deg": 0.35,
+          "time_offset_s": 0.02,
+          "mean_m": 1.723,
+          "median_m": 1.609,
+          "rmse_m": 1.942,
+          "p90_m": 3.05,
+          "within_10m_pct": 100.0
+        },
+        {
+          "regime": "Moderate",
+          "trials": 250,
+          "gnss_sigma_m": 2.5,
+          "alt_sigma_m": 1.0,
+          "att_sigma_deg": 0.8,
+          "time_offset_s": 0.05,
+          "mean_m": 3.415,
+          "median_m": 3.199,
+          "rmse_m": 3.884,
+          "p90_m": 5.835,
+          "within_10m_pct": 100.0
+        },
+        {
+          "regime": "Degraded",
+          "trials": 250,
+          "gnss_sigma_m": 4.5,
+          "alt_sigma_m": 2.0,
+          "att_sigma_deg": 1.5,
+          "time_offset_s": 0.12,
+          "mean_m": 6.138,
+          "median_m": 5.779,
+          "rmse_m": 6.952,
+          "p90_m": 10.386,
+          "within_10m_pct": 88.0
+        },
+        {
+          "regime": "Severe",
+          "trials": 250,
+          "gnss_sigma_m": 7.0,
+          "alt_sigma_m": 3.5,
+          "att_sigma_deg": 2.5,
+          "time_offset_s": 0.25,
+          "mean_m": 10.532,
+          "median_m": 10.02,
+          "rmse_m": 11.886,
+          "p90_m": 17.443,
+          "within_10m_pct": 49.6
+        }
+      ],
+      "nominal_covariance": {
+        "sigma_east_m": 1.404,
+        "sigma_north_m": 1.335
+      },
+      "plot_path": "C:\\Users\\yokes\\MyCreations\\aegis-disaster-response\\outputs\\georef_mc_sweep.png"
+    }
+  },
+  "detection": {
+    "dataset": "AEGIS-Geo Synthetic Chennai Michaung 2023 Mission (90 frames, full-mission eval; not held-out)",
+    "training_data": "Heuristic HSV+Morphology ruleset (no trained weights); 8-class aerial taxonomy",
+    "evaluated_on_held_out": false,
+    "mAP50": 0.903,
+    "per_class": {
+      "person": {
+        "precision": 1.0,
+        "recall": 0.988,
+        "ap50": 0.994
+      },
+      "two_wheeler": {
+        "precision": 0.769,
+        "recall": 0.625,
+        "ap50": 0.69
+      },
+      "auto_rickshaw": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "ap50": 1.0
+      },
+      "car": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "ap50": 1.0
+      },
+      "bus": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "ap50": 1.0
+      },
+      "truck": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "ap50": 1.0
+      },
+      "boat": {
+        "precision": 0.381,
+        "recall": 1.0,
+        "ap50": 0.552
+      },
+      "building": {
+        "precision": 0.975,
+        "recall": 1.0,
+        "ap50": 0.987
+      }
+    },
+    "tracking": {
+      "id_switches": 498,
+      "duplicate_rate": 0.259,
+      "unique_tracks": 34,
+      "unique_gt_objects": 27
+    }
+  },
+  "synthetic_flood_sar_iou": 0.967,
+  "real_sar_eval": {
+    "available": false,
+    "source": "placeholder",
+    "nrsc_ndem_iou": null,
+    "real_flood_iou": null,
+    "expected_files": [
+      "data/real/s1_pre.npy (or .png/.tif)",
+      "data/real/s1_post.npy (or .png/.tif)",
+      "data/real/nrsc_ndem_flood.npy (or flood_label.npy/.png/.tif)",
+      "data/real/bounds.json"
+    ],
+    "note": "No real Chennai Michaung Sentinel-1 + NRSC NDEM tile found in data/real/. See data/real/README.md."
+  },
+  "hand_dem": {
+    "dem_source": "simulated",
+    "mean_scene_hand_m": 1.5,
+    "per_zone": {
+      "Z1": {
+        "mean_hand_m": 0.0,
+        "hand_susceptibility": 1.0
+      },
+      "Z2": {
+        "mean_hand_m": 2.49,
+        "hand_susceptibility": 0.584
+      },
+      "Z3": {
+        "mean_hand_m": 1.11,
+        "hand_susceptibility": 0.815
+      },
+      "Z4": {
+        "mean_hand_m": 4.29,
+        "hand_susceptibility": 0.285
+      }
+    }
+  },
+  "embedding_analysis": {
+    "model_name": "clay-v1.5",
+    "h3_resolution": 9,
+    "vector_backend": "numpy_ip",
+    "s2_data_source": "simulated",
+    "lookalike_prior": {
+      "Z1": 1.0,
+      "Z2": 0.975,
+      "Z3": 0.965,
+      "Z4": 0.959
+    },
+    "embedding_change_vs_sar_auc": 1.0,
+    "vulnerability_clusters": [
+      {
+        "zone_id": "Z1",
+        "h3_cell": "899c110720a",
+        "cluster": "high_vulnerability",
+        "score": 0.998
+      },
+      {
+        "zone_id": "Z2",
+        "h3_cell": "899c112720a",
+        "cluster": "moderate_vulnerability",
+        "score": 0.48
+      },
+      {
+        "zone_id": "Z3",
+        "h3_cell": "899c1107208",
+        "cluster": "moderate_vulnerability",
+        "score": 0.462
+      },
+      {
+        "zone_id": "Z4",
+        "h3_cell": "899c1127208",
+        "cluster": "low_vulnerability",
+        "score": 0.277
+      }
+    ],
+    "held_out_wards": [
+      "Adyar",
+      "Ennore",
+      "Saidapet"
+    ],
+    "ablation": {
+      "auc_without_prior": 1.0,
+      "auc_with_prior": 1.0,
+      "ranking_without_prior": [
+        "Z1",
+        "Z2",
+        "Z3",
+        "Z4"
+      ],
+      "ranking_with_prior": [
+        "Z1",
+        "Z2",
+        "Z3",
+        "Z4"
+      ],
+      "ranking_changed": false
+    }
+  },
+  "edge_benchmarks": [
+    {
+      "profile": "CPU 4-thread 720p (detector-only)",
+      "hardware": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD (16 logical cores)",
+      "compute": "CPU-only",
+      "threads": 4,
+      "resolution": "1280x720",
+      "model": "OpenCV HSV+Morphology",
+      "precision": "FP32/UINT8",
+      "batch_size": 1,
+      "includes_tracking_and_georef": false,
+      "frames_benchmarked": 60,
+      "fps": 78.36,
+      "mean_latency_ms": 12.76,
+      "p95_latency_ms": 15.2,
+      "ram_rss_mb": 143.03
+    },
+    {
+      "profile": "CPU 4-thread 720p (det+track+georef)",
+      "hardware": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD (16 logical cores)",
+      "compute": "CPU-only",
+      "threads": 4,
+      "resolution": "1280x720",
+      "model": "OpenCV HSV+Morphology + ByteTrack",
+      "precision": "FP32/UINT8",
+      "batch_size": 1,
+      "includes_tracking_and_georef": true,
+      "frames_benchmarked": 60,
+      "fps": 32.41,
+      "mean_latency_ms": 30.85,
+      "p95_latency_ms": 37.09,
+      "ram_rss_mb": 143.23
+    },
+    {
+      "profile": "CPU 2-thread 720p (det+track+georef)",
+      "hardware": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD (16 logical cores)",
+      "compute": "CPU-only",
+      "threads": 2,
+      "resolution": "1280x720",
+      "model": "OpenCV HSV+Morphology + ByteTrack",
+      "precision": "FP32/UINT8",
+      "batch_size": 1,
+      "includes_tracking_and_georef": true,
+      "frames_benchmarked": 60,
+      "fps": 33.55,
+      "mean_latency_ms": 29.8,
+      "p95_latency_ms": 35.98,
+      "ram_rss_mb": 144.28
+    }
+  ],
+  "degradation_tests": [
+    {
+      "scenario": "Image blur",
+      "precision": 0.982,
+      "recall": 0.916,
+      "ap50_proxy": 0.948,
+      "status": "degraded_pass"
+    },
+    {
+      "scenario": "Image low_light",
+      "precision": 0.0,
+      "recall": 0.0,
+      "ap50_proxy": 0.0,
+      "status": "degraded_fail"
+    },
+    {
+      "scenario": "GNSS dropout (5m sigma)",
+      "mean_error_m": 7.209,
+      "within_10m_pct": 73.3,
+      "status": "pass"
+    },
+    {
+      "scenario": "Missing telemetry (50% dropped)",
+      "landmarks_matched": 0,
+      "landmarks_total": 15,
+      "crashed": false,
+      "status": "pass"
+    },
+    {
+      "scenario": "Gemini offline (no API key)",
+      "source": "offline_fallback",
+      "crashed": false,
+      "status": "pass"
+    }
+  ],
+  "sensitivity": {
+    "perturbation_pct": 20,
+    "baseline_ranking": [
+      "Z1",
+      "Z2",
+      "Z3",
+      "Z4"
+    ],
+    "ranking_changed_any": false,
+    "top_zone_changed_any": false,
+    "scenarios_tested": 10,
+    "scenarios_with_rank_change": 0,
+    "scenarios": [
+      {
+        "weight": "people_detected",
+        "perturbation": "+20%",
+        "ranking": [
+          "Z1",
+          "Z2",
+          "Z3",
+          "Z4"
+        ],
+        "ranking_changed": false,
+        "top_zone_changed": false
+      },
+      {
+        "weight": "people_detected",
+        "perturbation": "-20%",
+        "ranking": [
+          "Z1",
+          "Z2",
+          "Z3",
+          "Z4"
+        ],
+        "ranking_changed": false,
+        "top_zone_changed": false
+      },
+      {
+        "weight": "vulnerability_facilities",
+        "perturbation": "+20%",
+        "ranking": [
+          "Z1",
+          "Z2",
+          "Z3",
+          "Z4"
+        ],
+        "ranking_changed": false,
+        "top_zone_changed": false
+      },
+      {
+        "weight": "vulnerability_facilities",
+        "perturbation": "-20%",
+        "ranking": [
+          "Z1",
+          "Z2",
+          "Z3",
+          "Z4"
+        ],
+        "ranking_changed": false,
+        "top_zone_changed": false
+      },
+      {
+        "weight": "flood_severity",
+        "perturbation": "+20%",
+        "ranking": [
+          "Z1",
+          "Z2",
+          "Z3",
+          "Z4"
+        ],
+        "ranking_changed": false,
+        "top_zone_changed": false
+      },
+      {
+        "weight": "flood_severity",
+        "perturbation": "-20%",
+        "ranking": [
+          "Z1",
+          "Z2",
+          "Z3",
+          "Z4"
+        ],
+        "ranking_changed": false,
+        "top_zone_changed": false
+      },
+      {
+        "weight": "inaccessibility",
+        "perturbation": "+20%",
+        "ranking": [
+          "Z1",
+          "Z2",
+          "Z3",
+          "Z4"
+        ],
+        "ranking_changed": false,
+        "top_zone_changed": false
+      },
+      {
+        "weight": "inaccessibility",
+        "perturbation": "-20%",
+        "ranking": [
+          "Z1",
+          "Z2",
+          "Z3",
+          "Z4"
+        ],
+        "ranking_changed": false,
+        "top_zone_changed": false
+      },
+      {
+        "weight": "hand_susceptibility",
+        "perturbation": "+20%",
+        "ranking": [
+          "Z1",
+          "Z2",
+          "Z3",
+          "Z4"
+        ],
+        "ranking_changed": false,
+        "top_zone_changed": false
+      },
+      {
+        "weight": "hand_susceptibility",
+        "perturbation": "-20%",
+        "ranking": [
+          "Z1",
+          "Z2",
+          "Z3",
+          "Z4"
+        ],
+        "ranking_changed": false,
+        "top_zone_changed": false
+      }
+    ]
+  },
+  "gemini_verification": {
+    "clusters_queried": 4,
+    "records_checked": 13,
+    "agreed": 13,
+    "agreement_rate": 1.0
+  },
+  "available_resources": {
+    "rescue_boats": 4,
+    "airlift_sorties": 2,
+    "medical_units": 3,
+    "road_crews": 3
+  },
+  "pipeline": {
+    "detections_count": 34,
+    "onboard_fps": 53.47,
+    "georef_mean_error_m": 1.215,
+    "top_zone": "Velachery (Ward 177)",
+    "sensitivity": {
+      "perturbation_pct": 20,
+      "baseline_ranking": [
+        "Z1",
+        "Z2",
+        "Z3",
+        "Z4"
+      ],
+      "ranking_changed_any": false,
+      "top_zone_changed_any": false,
+      "scenarios_tested": 10,
+      "scenarios_with_rank_change": 0,
+      "scenarios": [
+        {
+          "weight": "people_detected",
+          "perturbation": "+20%",
+          "ranking": [
+            "Z1",
+            "Z2",
+            "Z3",
+            "Z4"
+          ],
+          "ranking_changed": false,
+          "top_zone_changed": false
+        },
+        {
+          "weight": "people_detected",
+          "perturbation": "-20%",
+          "ranking": [
+            "Z1",
+            "Z2",
+            "Z3",
+            "Z4"
+          ],
+          "ranking_changed": false,
+          "top_zone_changed": false
+        },
+        {
+          "weight": "vulnerability_facilities",
+          "perturbation": "+20%",
+          "ranking": [
+            "Z1",
+            "Z2",
+            "Z3",
+            "Z4"
+          ],
+          "ranking_changed": false,
+          "top_zone_changed": false
+        },
+        {
+          "weight": "vulnerability_facilities",
+          "perturbation": "-20%",
+          "ranking": [
+            "Z1",
+            "Z2",
+            "Z3",
+            "Z4"
+          ],
+          "ranking_changed": false,
+          "top_zone_changed": false
+        },
+        {
+          "weight": "flood_severity",
+          "perturbation": "+20%",
+          "ranking": [
+            "Z1",
+            "Z2",
+            "Z3",
+            "Z4"
+          ],
+          "ranking_changed": false,
+          "top_zone_changed": false
+        },
+        {
+          "weight": "flood_severity",
+          "perturbation": "-20%",
+          "ranking": [
+            "Z1",
+            "Z2",
+            "Z3",
+            "Z4"
+          ],
+          "ranking_changed": false,
+          "top_zone_changed": false
+        },
+        {
+          "weight": "inaccessibility",
+          "perturbation": "+20%",
+          "ranking": [
+            "Z1",
+            "Z2",
+            "Z3",
+            "Z4"
+          ],
+          "ranking_changed": false,
+          "top_zone_changed": false
+        },
+        {
+          "weight": "inaccessibility",
+          "perturbation": "-20%",
+          "ranking": [
+            "Z1",
+            "Z2",
+            "Z3",
+            "Z4"
+          ],
+          "ranking_changed": false,
+          "top_zone_changed": false
+        },
+        {
+          "weight": "hand_susceptibility",
+          "perturbation": "+20%",
+          "ranking": [
+            "Z1",
+            "Z2",
+            "Z3",
+            "Z4"
+          ],
+          "ranking_changed": false,
+          "top_zone_changed": false
+        },
+        {
+          "weight": "hand_susceptibility",
+          "perturbation": "-20%",
+          "ranking": [
+            "Z1",
+            "Z2",
+            "Z3",
+            "Z4"
+          ],
+          "ranking_changed": false,
+          "top_zone_changed": false
+        }
+      ]
+    },
+    "hand_dem": {
+      "dem_source": "simulated",
+      "mean_scene_hand_m": 1.5,
+      "per_zone": {
+        "Z1": {
+          "mean_hand_m": 0.0,
+          "hand_susceptibility": 1.0
+        },
+        "Z2": {
+          "mean_hand_m": 2.49,
+          "hand_susceptibility": 0.584
+        },
+        "Z3": {
+          "mean_hand_m": 1.11,
+          "hand_susceptibility": 0.815
+        },
+        "Z4": {
+          "mean_hand_m": 4.29,
+          "hand_susceptibility": 0.285
+        }
+      }
+    },
+    "embedding_analysis": {
+      "model_name": "clay-v1.5",
+      "h3_resolution": 9,
+      "vector_backend": "numpy_ip",
+      "s2_data_source": "simulated",
+      "lookalike_prior": {
+        "Z1": 1.0,
+        "Z2": 0.975,
+        "Z3": 0.965,
+        "Z4": 0.959
+      },
+      "embedding_change_vs_sar_auc": 1.0,
+      "vulnerability_clusters": [
+        {
+          "zone_id": "Z1",
+          "h3_cell": "899c110720a",
+          "cluster": "high_vulnerability",
+          "score": 0.998
+        },
+        {
+          "zone_id": "Z2",
+          "h3_cell": "899c112720a",
+          "cluster": "moderate_vulnerability",
+          "score": 0.48
+        },
+        {
+          "zone_id": "Z3",
+          "h3_cell": "899c1107208",
+          "cluster": "moderate_vulnerability",
+          "score": 0.462
+        },
+        {
+          "zone_id": "Z4",
+          "h3_cell": "899c1127208",
+          "cluster": "low_vulnerability",
+          "score": 0.277
+        }
+      ],
+      "held_out_wards": [
+        "Adyar",
+        "Ennore",
+        "Saidapet"
+      ],
+      "ablation": {
+        "auc_without_prior": 1.0,
+        "auc_with_prior": 1.0,
+        "ranking_without_prior": [
+          "Z1",
+          "Z2",
+          "Z3",
+          "Z4"
+        ],
+        "ranking_with_prior": [
+          "Z1",
+          "Z2",
+          "Z3",
+          "Z4"
+        ],
+        "ranking_changed": false
+      }
+    },
+    "gemini_verification": {
+      "clusters_queried": 4,
+      "records_checked": 13,
+      "agreed": 13,
+      "agreement_rate": 1.0
+    },
+    "field_summary": {
+      "mission_id": "CHENNAI_MICHAUNG_2023",
+      "english": "Mission CHENNAI_MICHAUNG_2023: 9 people, 19 vehicles, and 6 buildings detected. Flood impact: 4 flooded buildings and 4 blocked road segments. Priority #1: Velachery (Ward 177) (Z1), score 64.69, access isolated, nearest facility Velachery Government Hospital, ETA 8.6 min.",
+      "tamil": "\u0ba4\u0bbf\u0b9f\u0bcd\u0b9f\u0bae\u0bcd CHENNAI_MICHAUNG_2023: 9 \u0ba8\u0baa\u0bb0\u0bcd\u0b95\u0bb3\u0bcd, 19 \u0bb5\u0bbe\u0b95\u0ba9\u0b99\u0bcd\u0b95\u0bb3\u0bcd, 6 \u0b95\u0b9f\u0bcd\u0b9f\u0bbf\u0b9f\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0b95\u0ba3\u0bcd\u0b9f\u0bb1\u0bbf\u0baf\u0baa\u0bcd\u0baa\u0b9f\u0bcd\u0b9f\u0ba9. \u0bb5\u0bc6\u0bb3\u0bcd\u0bb3 \u0baa\u0bbe\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0bc1: 4 \u0b95\u0b9f\u0bcd\u0b9f\u0bbf\u0b9f\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0bae\u0bb1\u0bcd\u0bb1\u0bc1\u0bae\u0bcd 4 \u0b9a\u0bbe\u0bb2\u0bc8\u0b95\u0bb3\u0bcd \u0baa\u0bbe\u0ba4\u0bbf\u0b95\u0bcd\u0b95\u0baa\u0bcd\u0baa\u0b9f\u0bcd\u0b9f\u0bc1\u0bb3\u0bcd\u0bb3\u0ba9. \u0bae\u0bc1\u0ba9\u0bcd\u0ba9\u0bc1\u0bb0\u0bbf\u0bae\u0bc8 #1: Velachery (Ward 177) (Z1), \u0bae\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0bc6\u0ba3\u0bcd 64.69, \u0b85\u0ba3\u0bc1\u0b95\u0bb2\u0bcd isolated, \u0b85\u0bb0\u0bc1\u0b95\u0bbf\u0bb2\u0bc1\u0bb3\u0bcd\u0bb3 \u0bae\u0bc8\u0baf\u0bae\u0bcd Velachery Government Hospital, ETA 8.6 \u0ba8\u0bbf\u0bae\u0bbf\u0b9f\u0bae\u0bcd.",
+      "numbers_validated": true,
+      "unmatched_numbers": {
+        "english": [],
+        "tamil": []
+      }
+    },
+    "available_resources": {
+      "rescue_boats": 4,
+      "airlift_sorties": 2,
+      "medical_units": 3,
+      "road_crews": 3
+    },
+    "gemini_stats": {
+      "calls_attempted": 12,
+      "calls_live": 0,
+      "cache_hits": 4,
+      "cache_hit_rate_pct": 33.3,
+      "fallbacks_used": 8,
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "model_configured": "gemini-3.8-flash"
+    }
+  }
+}

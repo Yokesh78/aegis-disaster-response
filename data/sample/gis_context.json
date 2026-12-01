@@ -1,0 +1,259 @@
+{
+  "mission_id": "CHENNAI_MICHAUNG_2023",
+  "origin": {
+    "lat": 12.975,
+    "lon": 80.221
+  },
+  "sar_bounds": {
+    "min_lat": 12.9740961,
+    "max_lat": 12.9759039,
+    "min_lon": 80.2200783,
+    "max_lon": 80.2219217
+  },
+  "true_flood_polygon_wgs84": [
+    [
+      80.2201244,
+      12.9757412
+    ],
+    [
+      80.2207235,
+      12.9757774
+    ],
+    [
+      80.2212028,
+      12.9756689
+    ],
+    [
+      80.2213318,
+      12.9754339
+    ],
+    [
+      80.2213871,
+      12.975235
+    ],
+    [
+      80.2212212,
+      12.9750542
+    ],
+    [
+      80.2210553,
+      12.9749277
+    ],
+    [
+      80.2207419,
+      12.9748373
+    ],
+    [
+      80.2204285,
+      12.9749458
+    ],
+    [
+      80.220152,
+      12.9751085
+    ],
+    [
+      80.2201244,
+      12.9757412
+    ]
+  ],
+  "road_nodes": {
+    "N_NW": {
+      "lat": 12.975226,
+      "lon": 80.2202626
+    },
+    "N_C1": {
+      "lat": 12.975226,
+      "lon": 80.221
+    },
+    "N_NE": {
+      "lat": 12.975226,
+      "lon": 80.2214148
+    },
+    "N_E1": {
+      "lat": 12.975226,
+      "lon": 80.2217374
+    },
+    "N_SW": {
+      "lat": 12.9747288,
+      "lon": 80.2202626
+    },
+    "N_C2": {
+      "lat": 12.9747288,
+      "lon": 80.221
+    },
+    "N_SE": {
+      "lat": 12.9747288,
+      "lon": 80.2214148
+    },
+    "N_E2": {
+      "lat": 12.9747288,
+      "lon": 80.2217374
+    },
+    "N_N0": {
+      "lat": 12.9756779,
+      "lon": 80.221
+    },
+    "N_S0": {
+      "lat": 12.9743221,
+      "lon": 80.221
+    },
+    "N_S1": {
+      "lat": 12.9743221,
+      "lon": 80.2214148
+    }
+  },
+  "road_edges": [
+    [
+      "N_NW",
+      "N_C1"
+    ],
+    [
+      "N_C1",
+      "N_NE"
+    ],
+    [
+      "N_NE",
+      "N_E1"
+    ],
+    [
+      "N_SW",
+      "N_C2"
+    ],
+    [
+      "N_C2",
+      "N_SE"
+    ],
+    [
+      "N_SE",
+      "N_E2"
+    ],
+    [
+      "N_N0",
+      "N_C1"
+    ],
+    [
+      "N_C1",
+      "N_C2"
+    ],
+    [
+      "N_C2",
+      "N_S0"
+    ],
+    [
+      "N_NE",
+      "N_SE"
+    ],
+    [
+      "N_SE",
+      "N_S1"
+    ]
+  ],
+  "facilities": [
+    {
+      "id": "FAC_CHN_HOSP_1",
+      "name": "Velachery Government Hospital",
+      "type": "hospital",
+      "node_id": "N_S1",
+      "lat": 12.9743221,
+      "lon": 80.2214148
+    },
+    {
+      "id": "FAC_CHN_SHELTER_1",
+      "name": "Adyar Corporation Relief Centre",
+      "type": "shelter",
+      "node_id": "N_S0",
+      "lat": 12.9743221,
+      "lon": 80.221
+    }
+  ],
+  "zones": [
+    {
+      "zone_id": "Z1",
+      "zone_name": "Velachery (Ward 177)",
+      "lat": 12.9753164,
+      "lon": 80.2205852,
+      "radius_m": 45.0,
+      "population_exposed": 480,
+      "critical_facilities_count": 1
+    },
+    {
+      "zone_id": "Z2",
+      "zone_name": "Pallikaranai Marsh Edge (Ward 189)",
+      "lat": 12.9752712,
+      "lon": 80.2214608,
+      "radius_m": 40.0,
+      "population_exposed": 290,
+      "critical_facilities_count": 0
+    },
+    {
+      "zone_id": "Z3",
+      "zone_name": "Adyar Canal Bank (Ward 174)",
+      "lat": 12.9745932,
+      "lon": 80.2206774,
+      "radius_m": 40.0,
+      "population_exposed": 210,
+      "critical_facilities_count": 1
+    },
+    {
+      "zone_id": "Z4",
+      "zone_name": "Saidapet Corridor (Ward 140)",
+      "lat": 12.9746384,
+      "lon": 80.2215069,
+      "radius_m": 40.0,
+      "population_exposed": 120,
+      "critical_facilities_count": 0
+    }
+  ],
+  "buildings": [
+    {
+      "id": "B01",
+      "lat": 12.9754068,
+      "lon": 80.220447
+    },
+    {
+      "id": "B02",
+      "lat": 12.975452,
+      "lon": 80.2206774
+    },
+    {
+      "id": "B03",
+      "lat": 12.9751808,
+      "lon": 80.2205392
+    },
+    {
+      "id": "B04",
+      "lat": 12.9753796,
+      "lon": 80.2213871
+    },
+    {
+      "id": "B05",
+      "lat": 12.9751989,
+      "lon": 80.2215715
+    },
+    {
+      "id": "B06",
+      "lat": 12.9746836,
+      "lon": 80.2205852
+    },
+    {
+      "id": "B07",
+      "lat": 12.97453,
+      "lon": 80.2207972
+    },
+    {
+      "id": "B08",
+      "lat": 12.9747107,
+      "lon": 80.2214424
+    },
+    {
+      "id": "B09",
+      "lat": 12.9745661,
+      "lon": 80.2216268
+    },
+    {
+      "id": "B10",
+      "lat": 12.9750452,
+      "lon": 80.2210461
+    }
+  ]
+}

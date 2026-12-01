@@ -1,0 +1,179 @@
+{
+  "sample_size": 15,
+  "mean_error_m": 1.215,
+  "median_error_m": 1.278,
+  "rmse_m": 1.27,
+  "p90_error_m": 1.688,
+  "max_error_m": 1.806,
+  "within_10m_count": 15,
+  "within_10m_pct": 100.0,
+  "passes_10m_target": true,
+  "ablation_no_attitude_mean_m": 13.057,
+  "per_landmark_errors_m": [
+    {
+      "landmark_id": "LM01",
+      "name": "Landmark B01 (f5)",
+      "frame": 5,
+      "est_lat": 12.9753957,
+      "est_lon": 80.2204551,
+      "true_lat": 12.9754068,
+      "true_lon": 80.220447,
+      "error_m": 1.515,
+      "no_attitude_error_m": 14.548
+    },
+    {
+      "landmark_id": "LM02",
+      "name": "Landmark B02 (f5)",
+      "frame": 5,
+      "est_lat": 12.9754374,
+      "est_lon": 80.2206847,
+      "true_lat": 12.975452,
+      "true_lon": 80.2206774,
+      "error_m": 1.806,
+      "no_attitude_error_m": 15.783
+    },
+    {
+      "landmark_id": "LM03",
+      "name": "Landmark B03 (f5)",
+      "frame": 5,
+      "est_lat": 12.9751714,
+      "est_lon": 80.2205472,
+      "true_lat": 12.9751808,
+      "true_lon": 80.2205392,
+      "error_m": 1.358,
+      "no_attitude_error_m": 13.154
+    },
+    {
+      "landmark_id": "LM04",
+      "name": "Landmark B10 (f5)",
+      "frame": 5,
+      "est_lat": 12.9750369,
+      "est_lon": 80.2210541,
+      "true_lat": 12.9750452,
+      "true_lon": 80.2210461,
+      "error_m": 1.266,
+      "no_attitude_error_m": 12.977
+    },
+    {
+      "landmark_id": "LM05",
+      "name": "Landmark TW01 (f5)",
+      "frame": 5,
+      "est_lat": 12.9752433,
+      "est_lon": 80.220786,
+      "true_lat": 12.9752531,
+      "true_lon": 80.2207788,
+      "error_m": 1.34,
+      "no_attitude_error_m": 13.768
+    },
+    {
+      "landmark_id": "LM06",
+      "name": "Landmark CAR02 (f5)",
+      "frame": 5,
+      "est_lat": 12.9753713,
+      "est_lon": 80.2211173,
+      "true_lat": 12.9753796,
+      "true_lon": 80.2211106,
+      "error_m": 1.174,
+      "no_attitude_error_m": 15.642
+    },
+    {
+      "landmark_id": "LM07",
+      "name": "Landmark TRK01 (f5)",
+      "frame": 5,
+      "est_lat": 12.9750357,
+      "est_lon": 80.2205018,
+      "true_lat": 12.9750452,
+      "true_lon": 80.2204931,
+      "error_m": 1.416,
+      "no_attitude_error_m": 13.083
+    },
+    {
+      "landmark_id": "LM08",
+      "name": "Landmark BOAT01 (f5)",
+      "frame": 5,
+      "est_lat": 12.975405,
+      "est_lon": 80.2206204,
+      "true_lat": 12.9754158,
+      "true_lon": 80.2206129,
+      "error_m": 1.45,
+      "no_attitude_error_m": 14.887
+    },
+    {
+      "landmark_id": "LM09",
+      "name": "Landmark BOAT02 (f5)",
+      "frame": 5,
+      "est_lat": 12.9751536,
+      "est_lon": 80.2208229,
+      "true_lat": 12.9751627,
+      "true_lon": 80.2208157,
+      "error_m": 1.278,
+      "no_attitude_error_m": 13.274
+    },
+    {
+      "landmark_id": "LM10",
+      "name": "Landmark B01 (f15)",
+      "frame": 15,
+      "est_lat": 12.975403,
+      "est_lon": 80.2204512,
+      "true_lat": 12.9754068,
+      "true_lon": 80.220447,
+      "error_m": 0.621,
+      "no_attitude_error_m": 10.397
+    },
+    {
+      "landmark_id": "LM11",
+      "name": "Landmark B02 (f15)",
+      "frame": 15,
+      "est_lat": 12.9754464,
+      "est_lon": 80.2206824,
+      "true_lat": 12.975452,
+      "true_lon": 80.2206774,
+      "error_m": 0.825,
+      "no_attitude_error_m": 11.315
+    },
+    {
+      "landmark_id": "LM12",
+      "name": "Landmark B03 (f15)",
+      "frame": 15,
+      "est_lat": 12.9751764,
+      "est_lon": 80.220542,
+      "true_lat": 12.9751808,
+      "true_lon": 80.2205392,
+      "error_m": 0.576,
+      "no_attitude_error_m": 10.219
+    },
+    {
+      "landmark_id": "LM13",
+      "name": "Landmark B04 (f15)",
+      "frame": 15,
+      "est_lat": 12.975369,
+      "est_lon": 80.2213745,
+      "true_lat": 12.9753796,
+      "true_lon": 80.2213871,
+      "error_m": 1.804,
+      "no_attitude_error_m": 15.389
+    },
+    {
+      "landmark_id": "LM14",
+      "name": "Landmark B10 (f15)",
+      "frame": 15,
+      "est_lat": 12.9750367,
+      "est_lon": 80.2210487,
+      "true_lat": 12.9750452,
+      "true_lon": 80.2210461,
+      "error_m": 0.986,
+      "no_attitude_error_m": 10.774
+    },
+    {
+      "landmark_id": "LM15",
+      "name": "Landmark TW01 (f15)",
+      "frame": 15,
+      "est_lat": 12.975247,
+      "est_lon": 80.2207829,
+      "true_lat": 12.9752531,
+      "true_lon": 80.2207788,
+      "error_m": 0.811,
+      "no_attitude_error_m": 10.642
+    }
+  ]
+}

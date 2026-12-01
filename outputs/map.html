@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEGIS-Geo — Disaster Assessment &amp; Response Command</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="" />
+  <style>
+    :root {
+      --chrome: #0b1120;
+      --chrome-2: #111827;
+      --chrome-border: #1e293b;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      /* Okabe-Ito color-blind-safe palette */
+      --person: #d55e00;
+      --vehicle: #e69f00;
+      --building: #0072b2;
+      --blocked: #cc79a7;
+      --safe: #009e73;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--chrome);
+      color: #fff;
+      padding: 8px 14px;
+      z-index: 9999;
+    }
+    .skip-link:focus { left: 8px; top: 8px; }
+    header {
+      background: var(--chrome);
+      color: #f8fafc;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--chrome-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .status-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+    }
+    .subtitle { font-size: 0.82rem; color: #cbd5e1; margin: 0; }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button {
+      font: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      background: var(--surface);
+      color: var(--ink);
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 120ms ease-out;
+    }
+    button:active { transform: scale(0.97); }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid #38bdf8;
+      outline-offset: 2px;
+    }
+    .tab-btn {
+      background: var(--chrome-2);
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--building);
+      color: #ffffff;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: var(--safe);
+      color: #ffffff;
+      border-color: var(--safe);
+      font-weight: 600;
+    }
+    .btn-sm { padding: 4px 9px; font-size: 0.78rem; }
+
+    /* Telemetry & Winning-Protocol KPI Strip */
+    .kpi-strip {
+      background: var(--chrome-2);
+      color: #f8fafc;
+      padding: 10px 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      border-bottom: 1px solid var(--chrome-border);
+    }
+    .kpi-item {
+      border-left: 3px solid #334155;
+      padding-left: 10px;
+    }
+    .kpi-item.kpi-pass { border-left-color: var(--safe); }
+    .kpi-item.kpi-info { border-left-color: #38bdf8; }
+    .kpi-item.kpi-warn { border-left-color: var(--person); }
+    .kpi-label { font-size: 0.72rem; color: #94a3b8; display: block; }
+    .kpi-val { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+    .kpi-sub { font-size: 0.74rem; color: #cbd5e1; display: block; }
+
+    .sr-live {
+      background: #e2e8f0;
+      color: var(--ink);
+      padding: 6px 20px;
+      font-size: 0.82rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .export-links a {
+      color: var(--building);
+      font-weight: 600;
+      text-decoration: none;
+      margin-left: 10px;
+      font-size: 0.8rem;
+    }
+    .export-links a:hover { text-decoration: underline; }
+
+    main { padding: 14px 20px; max-width: 1520px; margin: 0 auto; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .command-grid {
+      display: grid;
+      grid-template-columns: 1fr 410px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) {
+      .command-grid { grid-template-columns: 1fr; }
+    }
+    #map {
+      height: 680px;
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .dock {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      max-height: 680px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .dock-section {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    .dock-section:first-child { border-top: none; padding-top: 0; }
+    .dock h2 {
+      font-size: 0.92rem;
+      margin: 0 0 8px;
+      letter-spacing: -0.01em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* UAV Replay & SAR Compare */
+    .replay-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--chrome);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .replay-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .replay-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .replay-controls input[type="range"] { flex: 1; }
+    .sar-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sar-compare {
+      position: relative;
+      width: 100%;
+      height: 150px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--chrome);
+    }
+    .sar-compare img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Layer Toggles */
+    .layer-toggles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+    .layer-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Priority Zone Interactive List */
+    .zone-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #f8fafc;
+    }
+    .zone-btn:hover { background: #eef2ff; border-color: var(--building); }
+    .zone-btn.selected { border-color: var(--building); background: #eff6ff; }
+    .zone-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+    .access-pill {
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .acc-isolated { background: #fee2e2; color: #991b1b; }
+    .acc-partially_blocked { background: #fef3c7; color: #92400e; }
+    .acc-accessible { background: #d1fae5; color: #065f46; }
+    .score-bar {
+      display: flex;
+      height: 7px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 6px 0;
+      background: #e2e8f0;
+    }
+    .zone-meta { font-size: 0.78rem; color: var(--muted); margin: 0; max-width: 72ch; }
+
+    /* Table & Filters */
+    .table-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .table-toolbar input, .table-toolbar select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font: inherit;
+      font-size: 0.85rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: #f1f5f9; font-weight: 600; }
+    tbody tr.clickable-row { cursor: pointer; }
+    tbody tr.clickable-row:hover { background: #eff6ff; }
+
+    .plan-entry {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .plan-entry p { margin: 5px 0; max-width: 76ch; font-size: 0.88rem; }
+    .ev-chip {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.75rem;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin: 2px 4px 2px 0;
+    }
+    .synthetic-banner {
+      background: #fef3c7;
+      color: #78350f;
+      border-bottom: 1px solid #f59e0b;
+      padding: 6px 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: none;
+    }
+    .synthetic-banner.visible { display: block; }
+    .badge-type {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .type-synthetic, .type-simulated { background: #fef3c7; color: #92400e; }
+    .type-real { background: #d1fae5; color: #065f46; }
+    .method-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .method-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .method-card h3 { margin: 0 0 10px; font-size: 1rem; }
+    .mc-plot { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 12px; }
+    .cls-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 11px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    .cls-person { background: #d55e00; border-radius: 50%; }
+    .cls-two_wheeler { background: #0891b2; border-radius: 50%; }
+    .cls-auto_rickshaw { background: #eab308; border-radius: 4px; color: #0f172a; }
+    .cls-car { background: #e69f00; border-radius: 4px; color: #0f172a; }
+    .cls-bus { background: #9333ea; border-radius: 3px; }
+    .cls-truck { background: #16a34a; border-radius: 3px; }
+    .cls-boat { background: #0f172a; border-radius: 999px; border-color: #38bdf8; }
+    .cls-building { background: #7c3aed; border-radius: 3px; }
+    .weight-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .weight-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .evidence-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(440px, 100vw);
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 2000;
+      padding: 18px;
+      overflow-y: auto;
+      transform: translateX(100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 240ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+    .evidence-drawer.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .drawer-head h2 { margin: 0; font-size: 1.05rem; }
+    .drawer-section { margin-bottom: 14px; }
+    .drawer-section h3 { margin: 0 0 6px; font-size: 0.88rem; color: var(--muted); }
+    .drawer-section p { margin: 4px 0; font-size: 0.86rem; max-width: 72ch; }
+    @media (prefers-reduced-motion: reduce) {
+      .evidence-drawer { transition: opacity 150ms linear; transform: none; }
+      .evidence-drawer:not(.open) { display: none; }
+      button { transition: background-color 140ms linear; }
+      button:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header>
+    <div class="brand">
+      <div class="brand-row">
+        <h1>AEGIS-Geo Operations Command</h1>
+        <span class="status-badge" id="mode-badge">Checking mode...</span>
+      </div>
+      <p class="subtitle" id="mission-subtitle">Loading mission...</p>
+    </div>
+    <nav class="nav-tabs" role="tablist" aria-label="Mission views">
+      <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-map" id="tab-map">Command Map</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-table" id="tab-table">Detections Table</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-plan" id="tab-plan">Response Plan</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-trace" id="tab-trace">Agent Trace</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-data" id="tab-data">Data &amp; Method</button>
+      <button class="btn-primary" id="btn-run-sample" type="button">Run sample mission</button>
+    </nav>
+  </header>
+
+  <div class="synthetic-banner" id="synthetic-banner" role="note">
+    SYNTHETIC / SIMULATED SCENARIO: Metrics below are computed on generated UAV video, simulated GNSS/IMU telemetry, and simulated SAR rasters unless a real tile is supplied in data/real/.
+  </div>
+
+  <section class="kpi-strip" aria-label="Measured pipeline telemetry">
+    <div class="kpi-item kpi-pass">
+      <span class="kpi-label">Georeferencing Error</span>
+      <span class="kpi-val" id="kpi-georef">--</span>
+      <span class="kpi-sub" id="kpi-georef-sub">Loading from results.json...</span>
+    </div>
+    <div class="kpi-item kpi-info">
+      <span class="kpi-label">Onboard Edge Throughput</span>
+      <span class="kpi-val" id="kpi-edge">--</span>
+      <span class="kpi-sub" id="kpi-edge-sub">Loading from results.json...</span>
+    </div>
+    <div class="kpi-item kpi-warn">
+      <span class="kpi-label">Detection &amp; Tracking</span>
+      <span class="kpi-val" id="kpi-dets">--</span>
+      <span class="kpi-sub" id="kpi-dets-sub">Loading from results.json...</span>
+    </div>
+    <div class="kpi-item kpi-info">
+      <span class="kpi-label">SAR Flood Extent IoU</span>
+      <span class="kpi-val" id="kpi-sar">--</span>
+      <span class="kpi-sub" id="kpi-sar-sub">Loading from results.json...</span>
+    </div>
+    <div class="kpi-item kpi-pass">
+      <span class="kpi-label">Top Priority Zone</span>
+      <span class="kpi-val" id="kpi-top">--</span>
+      <span class="kpi-sub" id="kpi-top-sub">Loading from results.json...</span>
+    </div>
+  </section>
+
+  <div class="sr-live" role="status" aria-live="polite" id="status-region">
+    <span>Sample mission preloaded. Click a priority zone or detection row to focus the map.</span>
+    <span class="export-links">
+      Deliverables:
+      <a href="/outputs/detections.geojson" target="_blank" rel="noopener">detections.geojson</a>
+      <a href="/outputs/detections.csv" target="_blank" rel="noopener">detections.csv</a>
+      <a href="/outputs/annotated.mp4" target="_blank" rel="noopener">annotated.mp4</a>
+      <a href="/outputs/plan.json" target="_blank" rel="noopener">plan.json</a>
+      <a href="/outputs/plan.md" target="_blank" rel="noopener">plan.md</a>
+      <a href="/outputs/plan.kml" target="_blank" rel="noopener">plan.kml</a>
+      <a href="/outputs/plan.gpx" target="_blank" rel="noopener">plan.gpx</a>
+    </span>
+  </div>
+
+  <main id="main-content">
+    <section id="panel-map" class="panel active" role="tabpanel" aria-labelledby="tab-map">
+      <div class="command-grid">
+        <div id="map" tabindex="0" aria-label="Interactive disaster assessment map"></div>
+        <aside class="dock" aria-label="UAV replay, SAR compare, layers, and priority zones">
+          <div class="dock-section">
+            <h2>
+              <span>Onboard UAV Replay (Synced)</span>
+              <span id="frame-label" style="font-size:0.75rem;color:var(--muted);">Frame 0</span>
+            </h2>
+            <div class="replay-frame">
+              <img id="replay-img" src="/api/frame/0" alt="Annotated UAV video frame" />
+            </div>
+            <div class="replay-controls">
+              <button type="button" class="btn-sm" id="btn-play">Play</button>
+              <input type="range" id="frame-slider" min="0" max="89" value="0" aria-label="UAV frame scrubber" />
+            </div>
+          </div>
+
+          <div class="dock-section sar-box">
+            <h2>
+              <span>Sentinel-1 SAR Pre / Post</span>
+              <span id="sar-label" style="font-size:0.75rem;color:var(--muted);">Post-flood 100%</span>
+            </h2>
+            <div class="sar-compare">
+              <img src="/api/sar/pre" alt="Pre-disaster Sentinel-1 SAR" />
+              <img id="sar-post-img" src="/api/sar/post" alt="Post-disaster Sentinel-1 SAR" style="opacity:1;" />
+            </div>
+            <input type="range" id="sar-slider" min="0" max="100" value="100" aria-label="Pre to post SAR blend slider" />
+          </div>
+
+          <div class="dock-section">
+            <h2>
+              <span>Map Layers &amp; Class Key</span>
+              <button type="button" class="btn-sm" id="btn-zoom-fit">Zoom to fit</button>
+            </h2>
+            <div class="layer-toggles" id="layer-toggles"></div>
+          </div>
+
+          <div class="dock-section">
+            <h2>Ranked Priority Zones</h2>
+            <div class="weight-legend" id="weight-legend"></div>
+            <div id="sidebar-zones"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="panel-table" class="panel" role="tabpanel" aria-labelledby="tab-table">
+      <h2>Georeferenced Detections (Click any row to locate on map)</h2>
+      <div class="table-toolbar">
+        <label>Class:
+          <select id="filter-class">
+            <option value="all">All 8 classes</option>
+            <option value="person">Person</option>
+            <option value="two_wheeler">Two-Wheeler</option>
+            <option value="auto_rickshaw">Auto-Rickshaw</option>
+            <option value="car">Car</option>
+            <option value="bus">Bus</option>
+            <option value="truck">Truck</option>
+            <option value="boat">Boat</option>
+            <option value="building">Building</option>
+          </select>
+        </label>
+        <label>Search ID:
+          <input type="search" id="filter-search" placeholder="e.g. DET_0005" />
+        </label>
+        <span id="table-count" style="font-size:0.85rem;color:var(--muted);"></span>
+      </div>
+      <div style="overflow-x:auto;margin-bottom:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Class</th><th>Track</th><th>Confidence</th>
+              <th>Latitude</th><th>Longitude</th><th>Frame</th><th>Timestamp (UTC)</th>
+            </tr>
+          </thead>
+          <tbody id="detections-tbody"></tbody>
+        </table>
+      </div>
+      <h2>Priority Zones Summary Table</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Rank</th><th>Zone</th><th>Score</th><th>Access</th><th>People</th><th>Flooded Bldgs</th><th>Blocked Roads</th><th>ETA (min)</th></tr>
+          </thead>
+          <tbody id="zones-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="panel-plan" class="panel" role="tabpanel" aria-labelledby="tab-plan">
+      <h2>Explainable Response Plan &amp; Field Summaries (EN / தமிழ்)</h2>
+      <div class="method-card" id="field-summary-box" style="margin-bottom:14px;"></div>
+      <div id="plan-container"></div>
+      <div class="method-card" style="margin-top:14px;">
+        <h3>Operator Decision Audit Log (outputs/audit_log.jsonl)</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Timestamp</th><th>Zone</th><th>Rank</th><th>Decision</th><th>Reason</th><th>Reviewer</th></tr></thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-trace" class="panel" role="tabpanel" aria-labelledby="tab-trace">
+      <h2>Multi-Agent Tool-Call Trace (trace.jsonl)</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Timestamp</th><th>Agent</th><th>Tool</th><th>Model</th><th>Latency</th><th>Tokens (In/Out)</th><th>Offline Fallback</th><th>Inputs</th><th>Outputs</th><th>Status</th></tr>
+          </thead>
+          <tbody id="trace-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="panel-data" class="panel" role="tabpanel" aria-labelledby="tab-data">
+      <h2>Data Provenance, Evaluation Methodology &amp; Benchmarks</h2>
+      <div class="method-grid">
+        <div class="method-card">
+          <h3>1. Input Data Provenance &amp; Known Limits</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Input</th><th>Source</th><th>Type</th><th>Licence</th><th>Known Limits</th></tr></thead>
+              <tbody id="provenance-tbody"></tbody>
+            </table>
+          </div>
+          <p id="real-sar-note" style="margin:10px 0 0;font-size:0.86rem;"></p>
+        </div>
+
+        <div class="method-card">
+          <h3>2. Georeferencing Monte Carlo Noise Sweep &amp; Per-Landmark Errors</h3>
+          <p id="georef-prov-note" style="font-size:0.86rem;margin:0 0 10px;"></p>
+          <img class="mc-plot" src="/outputs/georef_mc_sweep.png" alt="Georeferencing Monte Carlo noise sweep chart" />
+          <div style="overflow-x:auto;margin-bottom:14px;">
+            <table>
+              <thead><tr><th>Regime</th><th>Trials</th><th>GNSS &sigma;</th><th>Alt &sigma;</th><th>Att &sigma;</th><th>Sync &Delta;t</th><th>Mean</th><th>Median</th><th>RMSE</th><th>P90</th><th>&le;10 m</th></tr></thead>
+              <tbody id="mc-tbody"></tbody>
+            </table>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Landmark</th><th>Frame</th><th>True Lat/Lon</th><th>Est Lat/Lon</th><th>Error (m)</th><th>No-Attitude Ablation (m)</th></tr></thead>
+              <tbody id="landmark-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="method-card">
+          <h3>3. Detection &amp; Tracking Evaluation</h3>
+          <p id="det-split-note" style="font-size:0.86rem;margin:0 0 10px;"></p>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>AP50</th></tr></thead>
+              <tbody id="det-metrics-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="method-card">
+          <h3>4. Constrained Edge Benchmarks</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Profile</th><th>Hardware</th><th>Res</th><th>Model / Precision</th><th>Batch</th><th>Track+Georef</th><th>FPS</th><th>Mean (ms)</th><th>P95 (ms)</th><th>RAM (MB)</th></tr></thead>
+              <tbody id="bench-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="method-card">
+          <h3>5. Degradation &amp; Robustness Tests</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Scenario</th><th>Measured Outcome</th><th>Status</th></tr></thead>
+              <tbody id="degradation-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="method-card">
+          <h3>6. Clay v1.5 H3-FAISS Embeddings, HAND &amp; Held-Out Ward Ablation</h3>
+          <p id="clay-summary" style="font-size:0.86rem;margin:0 0 10px;"></p>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Zone</th><th>H3 Cell (Res 9)</th><th>Look-Alike Prior</th><th>Cluster</th><th>Score</th></tr></thead>
+              <tbody id="clay-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="evidence-drawer" id="evidence-drawer" aria-label="Zone evidence drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2 id="drawer-title">Zone Evidence</h2>
+      <button type="button" class="btn-sm" id="drawer-close">Close</button>
+    </div>
+    <div id="drawer-body"></div>
+  </aside>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <script>
+    const DATA = {"origin": {"lat": 12.975, "lon": 80.221}, "detections": [{"id": "DET_0001", "track_id": 1, "class": "person", "confidence": 0.79, "bbox_px": [617.0, 212.0, 626.0, 220.0], "lat": 12.9752347, "lon": 80.2205309, "frame": 0, "timestamp_utc": "2023-12-04T07:30:00Z", "source": "uav", "verified_by_gemini": true}, {"id": "DET_0088", "track_id": 88, "class": "boat", "confidence": 0.646, "bbox_px": [305.0, 69.0, 421.0, 155.0], "lat": 12.9754125, "lon": 80.2204454, "frame": 12, "timestamp_utc": "2023-12-04T07:30:00.400000Z", "source": "uav", "verified_by_gemini": true}, {"id": "DET_0057", "track_id": 57, "class": "person", "confidence": 0.788, "bbox_px": [554.0, 149.0, 563.0, 158.0], "lat": 12.9753421, "lon": 80.2206952, "frame": 18, "timestamp_utc": "2023-12-04T07:30:00.600000Z", "source": "uav", "verified_by_gemini": true}, {"id": "DET_0119", "track_id": 119, "class": "person", "confidence": 0.788, "bbox_px": [1262.0, 171.0, 1271.0, 180.0], "lat": 12.9752707, "lon": 80.2214072, "frame": 18, "timestamp_utc": "2023-12-04T07:30:00.600000Z", "source": "uav", "verified_by_gemini": true}, {"id": "DET_0137", "track_id": 137, "class": "person", "confidence": 0.786, "bbox_px": [1252.0, 168.0, 1261.0, 177.0], "lat": 12.9752538, "lon": 80.2214903, "frame": 32, "timestamp_utc": "2023-12-04T07:30:01.066667Z", "source": "uav", "verified_by_gemini": true}, {"id": "DET_0033", "track_id": 33, "class": "boat", "confidence": 0.648, "bbox_px": [358.0, 313.0, 449.0, 389.0], "lat": 12.9751623, "lon": 80.2205324, "frame": 18, "timestamp_utc": "2023-12-04T07:30:00.600000Z", "source": "uav", "verified_by_gemini": true}, {"id": "DET_0146", "track_id": 146, "class": "person", "confidence": 0.786, "bbox_px": [1234.0, 162.0, 1243.0, 171.0], "lat": 12.9752512, "lon": 80.2215036, "frame": 36, "timestamp_utc": "2023-12-04T07:30:01.200000Z", "source": "uav", "verified_by_gemini": true}, {"id": "DET_0118", "track_id": 118, "class": "boat", "confidence": 0.647, "bbox_px": [1157.0, 42.0, 1280.0, 139.0], "lat": 12.9753602, "lon": 80.2213694, "frame": 18, "timestamp_utc": "2023-12-04T07:30:00.600000Z", "source": "uav", "verified_by_gemini": true}, {"id": "DET_0159", "track_id": 159, "class": "person", "confidence": 0.786, "bbox_px": [1222.0, 160.0, 1231.0, 169.0], "lat": 12.9752564, "lon": 80.2214816, "frame": 38, "timestamp_utc": "2023-12-04T07:30:01.266667Z", "source": "uav", "verified_by_gemini": true}, {"id": "DET_0163", "track_id": 163, "class": "auto_rickshaw", "confidence": 0.828, "bbox_px": [1197.0, 317.0, 1224.0, 332.0], "lat": 12.9751116, "lon": 80.221446, "frame": 38, "timestamp_utc": "2023-12-04T07:30:01.266667Z", "source": "uav", "verified_by_gemini": true}, {"id": "DET_0098", "track_id": 98, "class": "car", "confidence": 0.839, "bbox_px": [958.0, 102.0, 992.0, 120.0], "lat": 12.97538, "lon": 80.221116, "frame": 16, "timestamp_utc": "2023-12-04T07:30:00.533333Z", "source": "uav", "verified_by_gemini": true}, {"id": "DET_0108", "track_id": 108, "class": "car", "confidence": 0.839, "bbox_px": [1152.0, 642.0, 1184.0, 660.0], "lat": 12.9748306, "lon": 80.2213264, "frame": 30, "timestamp_utc": "2023-12-04T07:30:01Z", "source": "uav", "verified_by_gemini": true}, {"id": "DET_0015", "track_id": 15, "class": "building", "confidence": 0.895, "bbox_px": [2.0, 131.0, 95.0, 214.0], "lat": 12.9753813, "lon": 80.2204558, "frame": 48, "timestamp_utc": "2023-12-04T07:30:01.600000Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0034", "track_id": 34, "class": "boat", "confidence": 0.647, "bbox_px": [811.0, 410.0, 917.0, 491.0], "lat": 12.9750451, "lon": 80.2210695, "frame": 28, "timestamp_utc": "2023-12-04T07:30:00.933333Z", "source": "uav", "verified_by_gemini": true}, {"id": "DET_0128", "track_id": 128, "class": "boat", "confidence": 0.651, "bbox_px": [0.0, 130.0, 71.0, 219.0], "lat": 12.9754029, "lon": 80.220468, "frame": 50, "timestamp_utc": "2023-12-04T07:30:01.666667Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0253", "track_id": 253, "class": "person", "confidence": 0.786, "bbox_px": [272.0, 178.0, 281.0, 187.0], "lat": 12.975361, "lon": 80.2206998, "frame": 50, "timestamp_utc": "2023-12-04T07:30:01.666667Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0075", "track_id": 75, "class": "boat", "confidence": 0.835, "bbox_px": [366.0, 370.0, 415.0, 389.0], "lat": 12.975165, "lon": 80.2208318, "frame": 52, "timestamp_utc": "2023-12-04T07:30:01.733333Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0061", "track_id": 61, "class": "truck", "confidence": 0.857, "bbox_px": [189.0, 517.0, 252.0, 540.0], "lat": 12.975056, "lon": 80.2204881, "frame": 40, "timestamp_utc": "2023-12-04T07:30:01.333333Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0303", "track_id": 303, "class": "person", "confidence": 0.786, "bbox_px": [215.0, 183.0, 224.0, 192.0], "lat": 12.9753835, "lon": 80.2207179, "frame": 54, "timestamp_utc": "2023-12-04T07:30:01.800000Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0308", "track_id": 308, "class": "boat", "confidence": 0.647, "bbox_px": [21.0, 363.0, 121.0, 443.0], "lat": 12.9752018, "lon": 80.2205503, "frame": 54, "timestamp_utc": "2023-12-04T07:30:01.800000Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0099", "track_id": 99, "class": "boat", "confidence": 0.835, "bbox_px": [62.0, 135.0, 111.0, 154.0], "lat": 12.9754407, "lon": 80.2206143, "frame": 56, "timestamp_utc": "2023-12-04T07:30:01.866667Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0316", "track_id": 316, "class": "person", "confidence": 0.786, "bbox_px": [186.0, 183.0, 195.0, 192.0], "lat": 12.975347, "lon": 80.2205933, "frame": 48, "timestamp_utc": "2023-12-04T07:30:01.600000Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0016", "track_id": 16, "class": "building", "confidence": 0.895, "bbox_px": [24.0, 365.0, 119.0, 440.0], "lat": 12.9752022, "lon": 80.2205508, "frame": 54, "timestamp_utc": "2023-12-04T07:30:01.800000Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0077", "track_id": 77, "class": "boat", "confidence": 0.646, "bbox_px": [80.0, 49.0, 187.0, 149.0], "lat": 12.9754589, "lon": 80.220695, "frame": 58, "timestamp_utc": "2023-12-04T07:30:01.933333Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0342", "track_id": 342, "class": "bus", "confidence": 0.868, "bbox_px": [1165.0, 692.0, 1244.0, 717.0], "lat": 12.9747952, "lon": 80.2215655, "frame": 54, "timestamp_utc": "2023-12-04T07:30:01.800000Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0017", "track_id": 17, "class": "building", "confidence": 0.895, "bbox_px": [156.0, 398.0, 259.0, 481.0], "lat": 12.9750381, "lon": 80.2210492, "frame": 88, "timestamp_utc": "2023-12-04T07:30:02.933333Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0018", "track_id": 18, "class": "building", "confidence": 0.896, "bbox_px": [2.0, 51.0, 122.0, 146.0], "lat": 12.975441, "lon": 80.2206634, "frame": 62, "timestamp_utc": "2023-12-04T07:30:02.066667Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0109", "track_id": 109, "class": "building", "confidence": 0.896, "bbox_px": [509.0, 48.0, 632.0, 141.0], "lat": 12.9753684, "lon": 80.2213874, "frame": 88, "timestamp_utc": "2023-12-04T07:30:02.933333Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0307", "track_id": 307, "class": "boat", "confidence": 0.648, "bbox_px": [1211.0, 169.0, 1280.0, 257.0], "lat": 12.9752145, "lon": 80.2215523, "frame": 46, "timestamp_utc": "2023-12-04T07:30:01.533333Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0309", "track_id": 309, "class": "building", "confidence": 0.895, "bbox_px": [708.0, 233.0, 811.0, 316.0], "lat": 12.9751902, "lon": 80.2215697, "frame": 88, "timestamp_utc": "2023-12-04T07:30:02.933333Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0326", "track_id": 326, "class": "boat", "confidence": 0.645, "bbox_px": [507.0, 45.0, 635.0, 143.0], "lat": 12.9753689, "lon": 80.2213879, "frame": 88, "timestamp_utc": "2023-12-04T07:30:02.933333Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0391", "track_id": 391, "class": "boat", "confidence": 0.646, "bbox_px": [175.0, 421.0, 283.0, 509.0], "lat": 12.9750411, "lon": 80.221055, "frame": 84, "timestamp_utc": "2023-12-04T07:30:02.800000Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0458", "track_id": 458, "class": "boat", "confidence": 0.835, "bbox_px": [11.0, 370.0, 60.0, 389.0], "lat": 12.9751497, "lon": 80.2208004, "frame": 76, "timestamp_utc": "2023-12-04T07:30:02.533333Z", "source": "uav", "verified_by_gemini": null}, {"id": "DET_0466", "track_id": 466, "class": "car", "confidence": 0.837, "bbox_px": [374.0, 124.0, 412.0, 143.0], "lat": 12.975398, "lon": 80.2211183, "frame": 72, "timestamp_utc": "2023-12-04T07:30:02.400000Z", "source": "uav", "verified_by_gemini": null}], "flood_geojson": {"type": "Polygon", "coordinates": [[[80.22013635984251, 12.975733084251969], [80.22078953307086, 12.975761553543308], [80.2211959519685, 12.975661911023623], [80.22132658661417, 12.975434156692915], [80.22137013149606, 12.975220637007874], [80.22106531732283, 12.974935944094488], [80.22077501811023, 12.974850536220472], [80.22042665905512, 12.974950178740158], [80.2201799047244, 12.975092525196851], [80.22015087480315, 12.975135229133858], [80.22013635984251, 12.975733084251969]]]}, "uav_path": [[12.9749887, 80.2205425], [12.9750145, 80.2205373], [12.9750339, 80.2205575], [12.9750215, 80.2206036], [12.9750551, 80.2206161], [12.9750416, 80.2206542], [12.975055, 80.2206675], [12.975056, 80.220696], [12.975073, 80.2207117], [12.9750666, 80.2207191], [12.9751013, 80.2207414], [12.9750962, 80.2207633], [12.9751111, 80.2207871], [12.9751106, 80.2208114], [12.9751154, 80.2208545], [12.9751343, 80.220843], [12.9751271, 80.220887], [12.975128, 80.2208798], [12.9751264, 80.220928], [12.9751333, 80.2209375], [12.9751473, 80.2209524], [12.9751213, 80.2209745], [12.9751517, 80.2209809], [12.975145, 80.2210191], [12.9751195, 80.2210353], [12.9751298, 80.2210452], [12.9751312, 80.2210889], [12.9751468, 80.221115], [12.9751484, 80.2211159], [12.9751216, 80.2211452], [12.9750986, 80.2211631], [12.9750959, 80.2211748], [12.975098, 80.2212149], [12.9751139, 80.2212123], [12.9750684, 80.2212566], [12.9750841, 80.2212482], [12.9750852, 80.2212958], [12.9750782, 80.2212974], [12.9750467, 80.2213143], [12.9750592, 80.2213618], [12.9750375, 80.2213802], [12.9750307, 80.2213754], [12.9750314, 80.2214135], [12.9750221, 80.2214334], [12.9750017, 80.2214456]], "uav_frames": [{"frame": 0, "lat": 12.9749887, "lon": 80.2205425, "alt": 95.3, "ts": "2023-12-04T07:30:00Z"}, {"frame": 1, "lat": 12.9750122, "lon": 80.2205773, "alt": 95.679, "ts": "2023-12-04T07:30:00.033333Z"}, {"frame": 2, "lat": 12.9750145, "lon": 80.2205373, "alt": 96.121, "ts": "2023-12-04T07:30:00.066667Z"}, {"frame": 3, "lat": 12.9749994, "lon": 80.2205822, "alt": 95.242, "ts": "2023-12-04T07:30:00.100000Z"}, {"frame": 4, "lat": 12.9750339, "lon": 80.2205575, "alt": 95.583, "ts": "2023-12-04T07:30:00.133333Z"}, {"frame": 5, "lat": 12.9750173, "lon": 80.220594, "alt": 95.324, "ts": "2023-12-04T07:30:00.166667Z"}, {"frame": 6, "lat": 12.9750215, "lon": 80.2206036, "alt": 95.766, "ts": "2023-12-04T07:30:00.200000Z"}, {"frame": 7, "lat": 12.9750402, "lon": 80.2205954, "alt": 95.015, "ts": "2023-12-04T07:30:00.233333Z"}, {"frame": 8, "lat": 12.9750551, "lon": 80.2206161, "alt": 96.552, "ts": "2023-12-04T07:30:00.266667Z"}, {"frame": 9, "lat": 12.9750404, "lon": 80.2206263, "alt": 96.795, "ts": "2023-12-04T07:30:00.300000Z"}, {"frame": 10, "lat": 12.9750416, "lon": 80.2206542, "alt": 95.734, "ts": "2023-12-04T07:30:00.333333Z"}, {"frame": 11, "lat": 12.9750363, "lon": 80.2206498, "alt": 97.12, "ts": "2023-12-04T07:30:00.366667Z"}, {"frame": 12, "lat": 12.975055, "lon": 80.2206675, "alt": 96.731, "ts": "2023-12-04T07:30:00.400000Z"}, {"frame": 13, "lat": 12.975049, "lon": 80.2206751, "alt": 96.728, "ts": "2023-12-04T07:30:00.433333Z"}, {"frame": 14, "lat": 12.975056, "lon": 80.220696, "alt": 96.279, "ts": "2023-12-04T07:30:00.466667Z"}, {"frame": 15, "lat": 12.9750667, "lon": 80.2207012, "alt": 97.038, "ts": "2023-12-04T07:30:00.500000Z"}, {"frame": 16, "lat": 12.975073, "lon": 80.2207117, "alt": 96.93, "ts": "2023-12-04T07:30:00.533333Z"}, {"frame": 17, "lat": 12.9750803, "lon": 80.220726, "alt": 97.639, "ts": "2023-12-04T07:30:00.566667Z"}, {"frame": 18, "lat": 12.9750666, "lon": 80.2207191, "alt": 96.441, "ts": "2023-12-04T07:30:00.600000Z"}, {"frame": 19, "lat": 12.9750694, "lon": 80.2207159, "alt": 96.554, "ts": "2023-12-04T07:30:00.633333Z"}, {"frame": 20, "lat": 12.9751013, "lon": 80.2207414, "alt": 96.71, "ts": "2023-12-04T07:30:00.666667Z"}, {"frame": 21, "lat": 12.9750878, "lon": 80.220764, "alt": 97.069, "ts": "2023-12-04T07:30:00.700000Z"}, {"frame": 22, "lat": 12.9750962, "lon": 80.2207633, "alt": 97.127, "ts": "2023-12-04T07:30:00.733333Z"}, {"frame": 23, "lat": 12.9751041, "lon": 80.2207724, "alt": 96.979, "ts": "2023-12-04T07:30:00.766667Z"}, {"frame": 24, "lat": 12.9751111, "lon": 80.2207871, "alt": 97.521, "ts": "2023-12-04T07:30:00.800000Z"}, {"frame": 25, "lat": 12.9751124, "lon": 80.2208035, "alt": 96.322, "ts": "2023-12-04T07:30:00.833333Z"}, {"frame": 26, "lat": 12.9751106, "lon": 80.2208114, "alt": 96.566, "ts": "2023-12-04T07:30:00.866667Z"}, {"frame": 27, "lat": 12.9751023, "lon": 80.2208042, "alt": 97.417, "ts": "2023-12-04T07:30:00.900000Z"}, {"frame": 28, "lat": 12.9751154, "lon": 80.2208545, "alt": 96.135, "ts": "2023-12-04T07:30:00.933333Z"}, {"frame": 29, "lat": 12.9751107, "lon": 80.2208423, "alt": 96.275, "ts": "2023-12-04T07:30:00.966667Z"}, {"frame": 30, "lat": 12.9751343, "lon": 80.220843, "alt": 97.619, "ts": "2023-12-04T07:30:01Z"}, {"frame": 31, "lat": 12.9751009, "lon": 80.2208565, "alt": 96.399, "ts": "2023-12-04T07:30:01.033333Z"}, {"frame": 32, "lat": 12.9751271, "lon": 80.220887, "alt": 96.193, "ts": "2023-12-04T07:30:01.066667Z"}, {"frame": 33, "lat": 12.9751327, "lon": 80.2208835, "alt": 96.094, "ts": "2023-12-04T07:30:01.100000Z"}, {"frame": 34, "lat": 12.975128, "lon": 80.2208798, "alt": 96.034, "ts": "2023-12-04T07:30:01.133333Z"}, {"frame": 35, "lat": 12.9751188, "lon": 80.2208694, "alt": 95.973, "ts": "2023-12-04T07:30:01.166667Z"}, {"frame": 36, "lat": 12.9751264, "lon": 80.220928, "alt": 96.441, "ts": "2023-12-04T07:30:01.200000Z"}, {"frame": 37, "lat": 12.9751297, "lon": 80.2209352, "alt": 95.922, "ts": "2023-12-04T07:30:01.233333Z"}, {"frame": 38, "lat": 12.9751333, "lon": 80.2209375, "alt": 95.978, "ts": "2023-12-04T07:30:01.266667Z"}, {"frame": 39, "lat": 12.9751338, "lon": 80.2209462, "alt": 96.656, "ts": "2023-12-04T07:30:01.300000Z"}, {"frame": 40, "lat": 12.9751473, "lon": 80.2209524, "alt": 96.791, "ts": "2023-12-04T07:30:01.333333Z"}, {"frame": 41, "lat": 12.9751207, "lon": 80.2209541, "alt": 95.147, "ts": "2023-12-04T07:30:01.366667Z"}, {"frame": 42, "lat": 12.9751213, "lon": 80.2209745, "alt": 95.083, "ts": "2023-12-04T07:30:01.400000Z"}, {"frame": 43, "lat": 12.975152, "lon": 80.2209841, "alt": 95.156, "ts": "2023-12-04T07:30:01.433333Z"}, {"frame": 44, "lat": 12.9751517, "lon": 80.2209809, "alt": 94.901, "ts": "2023-12-04T07:30:01.466667Z"}, {"frame": 45, "lat": 12.9751206, "lon": 80.2210114, "alt": 94.729, "ts": "2023-12-04T07:30:01.500000Z"}, {"frame": 46, "lat": 12.975145, "lon": 80.2210191, "alt": 94.253, "ts": "2023-12-04T07:30:01.533333Z"}, {"frame": 47, "lat": 12.9751541, "lon": 80.2210053, "alt": 94.527, "ts": "2023-12-04T07:30:01.566667Z"}, {"frame": 48, "lat": 12.9751195, "lon": 80.2210353, "alt": 94.476, "ts": "2023-12-04T07:30:01.600000Z"}, {"frame": 49, "lat": 12.9751601, "lon": 80.2210337, "alt": 94.114, "ts": "2023-12-04T07:30:01.633333Z"}, {"frame": 50, "lat": 12.9751298, "lon": 80.2210452, "alt": 93.786, "ts": "2023-12-04T07:30:01.666667Z"}, {"frame": 51, "lat": 12.9751378, "lon": 80.2210771, "alt": 94.422, "ts": "2023-12-04T07:30:01.700000Z"}, {"frame": 52, "lat": 12.9751312, "lon": 80.2210889, "alt": 93.718, "ts": "2023-12-04T07:30:01.733333Z"}, {"frame": 53, "lat": 12.9751352, "lon": 80.2210863, "alt": 93.994, "ts": "2023-12-04T07:30:01.766667Z"}, {"frame": 54, "lat": 12.9751468, "lon": 80.221115, "alt": 93.792, "ts": "2023-12-04T07:30:01.800000Z"}, {"frame": 55, "lat": 12.9751241, "lon": 80.2211079, "alt": 92.927, "ts": "2023-12-04T07:30:01.833333Z"}, {"frame": 56, "lat": 12.9751484, "lon": 80.2211159, "alt": 93.75, "ts": "2023-12-04T07:30:01.866667Z"}, {"frame": 57, "lat": 12.9751336, "lon": 80.2211219, "alt": 93.632, "ts": "2023-12-04T07:30:01.900000Z"}, {"frame": 58, "lat": 12.9751216, "lon": 80.2211452, "alt": 93.443, "ts": "2023-12-04T07:30:01.933333Z"}, {"frame": 59, "lat": 12.9751085, "lon": 80.2211527, "alt": 92.926, "ts": "2023-12-04T07:30:01.966667Z"}, {"frame": 60, "lat": 12.9750986, "lon": 80.2211631, "alt": 93.251, "ts": "2023-12-04T07:30:02Z"}, {"frame": 61, "lat": 12.9751048, "lon": 80.22117, "alt": 93.235, "ts": "2023-12-04T07:30:02.033333Z"}, {"frame": 62, "lat": 12.9750959, "lon": 80.2211748, "alt": 92.687, "ts": "2023-12-04T07:30:02.066667Z"}, {"frame": 63, "lat": 12.9751188, "lon": 80.221186, "alt": 93.83, "ts": "2023-12-04T07:30:02.100000Z"}, {"frame": 64, "lat": 12.975098, "lon": 80.2212149, "alt": 92.916, "ts": "2023-12-04T07:30:02.133333Z"}, {"frame": 65, "lat": 12.9750815, "lon": 80.2212375, "alt": 93.011, "ts": "2023-12-04T07:30:02.166667Z"}, {"frame": 66, "lat": 12.9751139, "lon": 80.2212123, "alt": 92.952, "ts": "2023-12-04T07:30:02.200000Z"}, {"frame": 67, "lat": 12.9751175, "lon": 80.2212326, "alt": 92.911, "ts": "2023-12-04T07:30:02.233333Z"}, {"frame": 68, "lat": 12.9750684, "lon": 80.2212566, "alt": 92.874, "ts": "2023-12-04T07:30:02.266667Z"}, {"frame": 69, "lat": 12.9751062, "lon": 80.2212365, "alt": 92.709, "ts": "2023-12-04T07:30:02.300000Z"}, {"frame": 70, "lat": 12.9750841, "lon": 80.2212482, "alt": 92.89, "ts": "2023-12-04T07:30:02.333333Z"}, {"frame": 71, "lat": 12.9750556, "lon": 80.2212778, "alt": 93.53, "ts": "2023-12-04T07:30:02.366667Z"}, {"frame": 72, "lat": 12.9750852, "lon": 80.2212958, "alt": 93.926, "ts": "2023-12-04T07:30:02.400000Z"}, {"frame": 73, "lat": 12.9750878, "lon": 80.2212854, "alt": 93.241, "ts": "2023-12-04T07:30:02.433333Z"}, {"frame": 74, "lat": 12.9750782, "lon": 80.2212974, "alt": 93.066, "ts": "2023-12-04T07:30:02.466667Z"}, {"frame": 75, "lat": 12.975087, "lon": 80.2213148, "alt": 93.518, "ts": "2023-12-04T07:30:02.500000Z"}, {"frame": 76, "lat": 12.9750467, "lon": 80.2213143, "alt": 93.348, "ts": "2023-12-04T07:30:02.533333Z"}, {"frame": 77, "lat": 12.9750576, "lon": 80.2213394, "alt": 93.442, "ts": "2023-12-04T07:30:02.566667Z"}, {"frame": 78, "lat": 12.9750592, "lon": 80.2213618, "alt": 92.702, "ts": "2023-12-04T07:30:02.600000Z"}, {"frame": 79, "lat": 12.9750415, "lon": 80.2213653, "alt": 93.993, "ts": "2023-12-04T07:30:02.633333Z"}, {"frame": 80, "lat": 12.9750375, "lon": 80.2213802, "alt": 94.69, "ts": "2023-12-04T07:30:02.666667Z"}, {"frame": 81, "lat": 12.9750454, "lon": 80.2213689, "alt": 94.148, "ts": "2023-12-04T07:30:02.700000Z"}, {"frame": 82, "lat": 12.9750307, "lon": 80.2213754, "alt": 94.611, "ts": "2023-12-04T07:30:02.733333Z"}, {"frame": 83, "lat": 12.9750148, "lon": 80.2214135, "alt": 94.394, "ts": "2023-12-04T07:30:02.766667Z"}, {"frame": 84, "lat": 12.9750314, "lon": 80.2214135, "alt": 94.299, "ts": "2023-12-04T07:30:02.800000Z"}, {"frame": 85, "lat": 12.9750322, "lon": 80.2214267, "alt": 95.295, "ts": "2023-12-04T07:30:02.833333Z"}, {"frame": 86, "lat": 12.9750221, "lon": 80.2214334, "alt": 94.533, "ts": "2023-12-04T07:30:02.866667Z"}, {"frame": 87, "lat": 12.9750117, "lon": 80.2214708, "alt": 94.047, "ts": "2023-12-04T07:30:02.900000Z"}, {"frame": 88, "lat": 12.9750017, "lon": 80.2214456, "alt": 94.031, "ts": "2023-12-04T07:30:02.933333Z"}, {"frame": 89, "lat": 12.9749907, "lon": 80.2214618, "alt": 94.978, "ts": "2023-12-04T07:30:02.966667Z"}], "zones": [{"zone_id": "Z1", "zone_name": "Velachery (Ward 177)", "lat": 12.9753164, "lon": 80.2205852, "radius_m": 45.0, "population_exposed": 480, "critical_facilities_count": 1}, {"zone_id": "Z2", "zone_name": "Pallikaranai Marsh Edge (Ward 189)", "lat": 12.9752712, "lon": 80.2214608, "radius_m": 40.0, "population_exposed": 290, "critical_facilities_count": 0}, {"zone_id": "Z3", "zone_name": "Adyar Canal Bank (Ward 174)", "lat": 12.9745932, "lon": 80.2206774, "radius_m": 40.0, "population_exposed": 210, "critical_facilities_count": 1}, {"zone_id": "Z4", "zone_name": "Saidapet Corridor (Ward 140)", "lat": 12.9746384, "lon": 80.2215069, "radius_m": 40.0, "population_exposed": 120, "critical_facilities_count": 0}], "road_nodes": {"N_NW": {"lat": 12.975226, "lon": 80.2202626}, "N_C1": {"lat": 12.975226, "lon": 80.221}, "N_NE": {"lat": 12.975226, "lon": 80.2214148}, "N_E1": {"lat": 12.975226, "lon": 80.2217374}, "N_SW": {"lat": 12.9747288, "lon": 80.2202626}, "N_C2": {"lat": 12.9747288, "lon": 80.221}, "N_SE": {"lat": 12.9747288, "lon": 80.2214148}, "N_E2": {"lat": 12.9747288, "lon": 80.2217374}, "N_N0": {"lat": 12.9756779, "lon": 80.221}, "N_S0": {"lat": 12.9743221, "lon": 80.221}, "N_S1": {"lat": 12.9743221, "lon": 80.2214148}}, "blocked_edges": [["N_NW", "N_C1"], ["N_C1", "N_NE"], ["N_N0", "N_C1"], ["N_C1", "N_C2"]], "passable_edges": [["N_NE", "N_E1"], ["N_SW", "N_C2"], ["N_C2", "N_SE"], ["N_SE", "N_E2"], ["N_C2", "N_S0"], ["N_NE", "N_SE"], ["N_SE", "N_S1"]], "facilities": [{"id": "FAC_CHN_HOSP_1", "name": "Velachery Government Hospital", "type": "hospital", "node_id": "N_S1", "lat": 12.9743221, "lon": 80.2214148}, {"id": "FAC_CHN_SHELTER_1", "name": "Adyar Corporation Relief Centre", "type": "shelter", "node_id": "N_S0", "lat": 12.9743221, "lon": 80.221}], "plan": {"mission_id": "CHENNAI_MICHAUNG_2023", "generated_utc": "2026-12-01T05:58:09.697266Z", "model_used": "gemini-3.8-flash", "offline_fallback_used": false, "summary": "Assessed 4 zones across 34 tracked UAV detections. Top priority: Velachery (Ward 177) (64.7/100).", "total_people_detected": 9, "total_vehicles_detected": 19, "total_buildings_detected": 6, "flooded_buildings_total": 4, "blocked_road_segments_total": 4, "recommendations": [{"rank": 1, "zone_id": "Z1", "zone_name": "Velachery (Ward 177)", "priority_score": 64.69, "score_breakdown": {"people_score": 18.75, "vulnerability_score": 0.0, "flood_score": 20.94, "inaccessibility_score": 15.0, "hand_score": 10.0, "total_score": 64.69, "weights": {"people_detected": 0.3, "vulnerability_facilities": 0.22, "flood_severity": 0.23, "inaccessibility": 0.15, "hand_susceptibility": 0.1}}, "accessibility_status": "isolated", "nearest_facility": "Velachery Government Hospital", "route_distance_m": null, "route_coords": [], "flooded_buildings": 3, "blocked_roads": 4, "people_detected": 5, "population_exposed": 0, "mean_hand_m": 0.0, "hand_susceptibility": 1.0, "allocated_resources": {"rescue_boats": 2, "airlift_sorties": 1, "medical_units": 0, "road_crews": 0}, "eta_minutes": 8.6, "eta_assumptions": "8m prep + 1.20 km airlift @ 120 km/h", "resource_deployment": ["Deploy 2 swift-water rescue boat(s) for waterborne evacuation", "Dispatch 1 helicopter airlift sortie for isolated casualty extraction"], "evidence_ids": ["DET_0001", "DET_0088", "DET_0057", "DET_0033", "DET_0015", "DET_0128", "DET_0253", "DET_0075", "DET_0061", "DET_0303", "DET_0308", "DET_0099"], "rationale": "Velachery (Ward 177) (Z1) scored 64.7/100 with 5 detected people, 100% flood coverage (severity 3/4), and isolated road access from Velachery Government Hospital (evidence: DET_0001, DET_0088, DET_0057, DET_0033, DET_0015).", "why_ranked_above_next": "Ranked +34.3 pts above Pallikaranai Marsh Edge (Ward 189) (Z2) due to higher combined people count (5 vs 4) and flood impact (100% vs 22%).", "needs_human_review": true}, {"rank": 2, "zone_id": "Z2", "zone_name": "Pallikaranai Marsh Edge (Ward 189)", "priority_score": 30.39, "score_breakdown": {"people_score": 15.0, "vulnerability_score": 0.0, "flood_score": 7.3, "inaccessibility_score": 2.25, "hand_score": 5.84, "total_score": 30.39, "weights": {"people_detected": 0.3, "vulnerability_facilities": 0.22, "flood_severity": 0.23, "inaccessibility": 0.15, "hand_susceptibility": 0.1}}, "accessibility_status": "accessible", "nearest_facility": "Velachery Government Hospital", "route_distance_m": 107.6, "route_coords": [[12.9743221, 80.2214148], [12.9747288, 80.2214148], [12.975226, 80.2214148]], "flooded_buildings": 0, "blocked_roads": 4, "people_detected": 4, "population_exposed": 0, "mean_hand_m": 2.49, "hand_susceptibility": 0.584, "allocated_resources": {"rescue_boats": 0, "airlift_sorties": 0, "medical_units": 1, "road_crews": 0}, "eta_minutes": 8.2, "eta_assumptions": "8m prep + 0.11 km road transit @ 35 km/h", "resource_deployment": ["Dispatch 1 mobile medical & triage unit via passable route"], "evidence_ids": ["DET_0119", "DET_0137", "DET_0146", "DET_0118", "DET_0159", "DET_0163", "DET_0098", "DET_0034", "DET_0109", "DET_0307", "DET_0309", "DET_0326"], "rationale": "Pallikaranai Marsh Edge (Ward 189) (Z2) scored 30.4/100 with 4 detected people, 22% flood coverage (severity 2/4), and accessible road access from Velachery Government Hospital (evidence: DET_0119, DET_0137, DET_0146, DET_0118, DET_0159).", "why_ranked_above_next": "Ranked +17.2 pts above Adyar Canal Bank (Ward 174) (Z3) due to higher combined people count (4 vs 0) and flood impact (22% vs 5%).", "needs_human_review": true}, {"rank": 3, "zone_id": "Z3", "zone_name": "Adyar Canal Bank (Ward 174)", "priority_score": 13.15, "score_breakdown": {"people_score": 0.0, "vulnerability_score": 0.0, "flood_score": 2.75, "inaccessibility_score": 2.25, "hand_score": 8.15, "total_score": 13.15, "weights": {"people_detected": 0.3, "vulnerability_facilities": 0.22, "flood_severity": 0.23, "inaccessibility": 0.15, "hand_susceptibility": 0.1}}, "accessibility_status": "accessible", "nearest_facility": "Adyar Corporation Relief Centre", "route_distance_m": 83.3, "route_coords": [[12.9743221, 80.221], [12.9747288, 80.221]], "flooded_buildings": 0, "blocked_roads": 1, "people_detected": 0, "population_exposed": 0, "mean_hand_m": 1.11, "hand_susceptibility": 0.815, "allocated_resources": {"rescue_boats": 0, "airlift_sorties": 0, "medical_units": 0, "road_crews": 0}, "eta_minutes": 8.1, "eta_assumptions": "8m prep + 0.08 km road transit @ 35 km/h", "resource_deployment": ["Assign reconnaissance & relief supply check (no heavy unit required)"], "evidence_ids": [], "rationale": "Adyar Canal Bank (Ward 174) (Z3) scored 13.2/100 with 0 detected people, 5% flood coverage (severity 1/4), and accessible road access from Adyar Corporation Relief Centre (evidence: SAR_FLOOD_MASK).", "why_ranked_above_next": "Ranked +8.1 pts above Saidapet Corridor (Ward 140) (Z4) due to higher combined people count (0 vs 0) and flood impact (5% vs 0%).", "needs_human_review": false}, {"rank": 4, "zone_id": "Z4", "zone_name": "Saidapet Corridor (Ward 140)", "priority_score": 5.1, "score_breakdown": {"people_score": 0.0, "vulnerability_score": 0.0, "flood_score": 0.0, "inaccessibility_score": 2.25, "hand_score": 2.85, "total_score": 5.1, "weights": {"people_detected": 0.3, "vulnerability_facilities": 0.22, "flood_severity": 0.23, "inaccessibility": 0.15, "hand_susceptibility": 0.1}}, "accessibility_status": "accessible", "nearest_facility": "Velachery Government Hospital", "route_distance_m": 59.4, "route_coords": [[12.9743221, 80.2214148], [12.9747288, 80.2214148]], "flooded_buildings": 0, "blocked_roads": 0, "people_detected": 0, "population_exposed": 0, "mean_hand_m": 4.29, "hand_susceptibility": 0.285, "allocated_resources": {"rescue_boats": 0, "airlift_sorties": 0, "medical_units": 0, "road_crews": 0}, "eta_minutes": 8.1, "eta_assumptions": "8m prep + 0.06 km road transit @ 35 km/h", "resource_deployment": ["Assign reconnaissance & relief supply check (no heavy unit required)"], "evidence_ids": ["DET_0108", "DET_0342"], "rationale": "Saidapet Corridor (Ward 140) (Z4) scored 5.1/100 with 0 detected people, 0% flood coverage (severity 0/4), and accessible road access from Velachery Government Hospital (evidence: DET_0108, DET_0342).", "why_ranked_above_next": null, "needs_human_review": false}]}, "trace": [{"timestamp_utc": "2026-12-01T05:58:07.604717Z", "agent": "PerceptionAgent", "tool": "verify_keyframe_clusters", "model_name": "gemini-3.8-flash", "inputs_summary": {"total_records": 34, "clusters": 4}, "outputs_summary": {"clusters_queried": 4, "records_checked": 13, "agreed": 13, "agreement_rate": 1.0}, "duration_ms": 5890.04, "input_tokens": 0, "output_tokens": 0, "offline_fallback": true, "status": "fallback"}, {"timestamp_utc": "2026-12-01T05:58:07.654442Z", "agent": "GeospatialAgent", "tool": "sar_flood_hand_clay_routing", "model_name": "clay-v1.5", "inputs_summary": {"zones": 4, "roads": 11, "dem_source": "simulated"}, "outputs_summary": {"flooded_buildings": 4, "blocked_roads": 4, "clay_sar_auc": 1.0}, "duration_ms": 49.67, "input_tokens": 0, "output_tokens": 0, "offline_fallback": false, "status": "ok"}, {"timestamp_utc": "2026-12-01T05:58:07.659336Z", "agent": "DamageAgent", "tool": "assess_zone_damage", "model_name": "gemini-3.1-flash-lite", "inputs_summary": {"zones_assessed": 4}, "outputs_summary": {"max_severity": 3}, "duration_ms": 4.84, "input_tokens": 0, "output_tokens": 0, "offline_fallback": true, "status": "fallback"}, {"timestamp_utc": "2026-12-01T05:58:09.697225Z", "agent": "ResponsePlanner", "tool": "rank_and_explain_zones", "model_name": "gemini-3.8-flash", "inputs_summary": {"zones": 4}, "outputs_summary": {"top_zone": "Z1"}, "duration_ms": 2037.85, "input_tokens": 0, "output_tokens": 0, "offline_fallback": true, "status": "fallback"}, {"timestamp_utc": "2026-12-01T05:58:09.704698Z", "agent": "ReporterAgent", "tool": "write_plan_and_exports", "model_name": "deterministic-reporter", "inputs_summary": {"recommendations": 4}, "outputs_summary": {"plan_json": "outputs/plan.json", "kml": "outputs/plan.kml", "gpx": "outputs/plan.gpx", "summary_validated": true}, "duration_ms": 7.42, "input_tokens": 0, "output_tokens": 0, "offline_fallback": false, "status": "ok"}], "eval_results": {"is_synthetic_scenario": true, "region": "Chennai (Cyclone Michaung 2023)", "crs": "EPSG:32644", "data_provenance": [{"input": "Chennai Region Config", "source": "config/chennai.yaml (EPSG:32644, Adyar/Cooum/Kosasthalaiyar, Buckingham Canal, Pallikaranai)", "data_type": "real", "licence": "MIT / Greater Chennai Corp", "known_limits": "6-ward subset configured for Cyclone Michaung 2023 evaluation."}, {"input": "UAV Video (8-class)", "source": "data/sample/uav_mission.mp4 (1280x720, 90 frames, Velachery/Pallikaranai)", "data_type": "synthetic", "licence": "MIT (project-generated)", "known_limits": "Idealized terrain/target textures; heuristic detector, not trained on held-out aerial data."}, {"input": "UAV Telemetry & Position Adapter", "source": "data/sample/telemetry.csv (uav_telemetry; android_gnss_log & navic_api ready)", "data_type": "simulated", "licence": "MIT (project-generated)", "known_limits": "GPS-labeled with \u00b11.2m GNSS & \u00b10.35deg attitude noise; NavIC never labeled unless logged."}, {"input": "Chennai SAR & NRSC NDEM", "source": "data/sample/sat_pre_sar.npy & sat_post_sar.npy", "data_type": "simulated", "licence": "MIT (simulated) / Copernicus Sentinel-1 CC-BY & NRSC NDEM (real)", "known_limits": "Simulated SAR lacks speckle/layover; real Michaung + NRSC NDEM loader ready in data/real/."}, {"input": "DEM & HAND Layer", "source": "damage/hand_dem.py (simulated Chennai marsh DEM)", "data_type": "simulated", "licence": "MIT (simulated) / SRTM or CartoDEM (real)", "known_limits": "Simulated coastal slope unless real DEM supplied in data/real/dem.npy."}, {"input": "Clay v1.5 Sentinel-2 Embeddings", "source": "embeddings/clay_h3_index.py (H3 res-9 + FAISS/NumPy index)", "data_type": "simulated", "licence": "Apache-2.0 (Clay) / Copernicus Sentinel-2 (real)", "known_limits": "Deterministic spectral-spatial projection on simulated S2 patches unless data/real/s2_*.npy supplied."}, {"input": "Chennai Hospitals & Relief Centres", "source": "OSM Overpass (chennai_offline_cache) + data/chennai/relief_centres.csv", "data_type": "simulated", "licence": "ODbL (OpenStreetMap)", "known_limits": "Falls back to cached Chennai-only facilities when offline; relief_centres.csv placeholder ready."}, {"input": "Reference Landmarks", "source": "data/sample/landmarks.json (N=15)", "data_type": "synthetic", "licence": "MIT", "known_limits": "Independent Android GNSS fixes if supplied; otherwise derived from simulator ground truth."}], "position_adapter": {"active_provider": "uav_telemetry", "gnss_constellation": "GPS", "navic_api": {"available": false, "source": "navic_api", "gnss_constellation": null, "fixes": [], "note": "NavIC API placeholder: configure NAVIC_API_URL or supply an Android/NMEA log with IRNSS."}}, "chennai_facilities": {"source": "chennai_offline_cache", "overpass_count": 3, "custom_relief_centres_count": 0}, "georeferencing": {"sample_size": 15, "mean_error_m": 1.215, "median_error_m": 1.278, "rmse_m": 1.27, "p90_error_m": 1.688, "max_error_m": 1.806, "within_10m_count": 15, "within_10m_pct": 100.0, "passes_10m_target": true, "ablation_no_attitude_mean_m": 13.057, "per_landmark_errors_m": [{"landmark_id": "LM01", "name": "Landmark B01 (f5)", "frame": 5, "est_lat": 12.9753957, "est_lon": 80.2204551, "true_lat": 12.9754068, "true_lon": 80.220447, "error_m": 1.515, "no_attitude_error_m": 14.548}, {"landmark_id": "LM02", "name": "Landmark B02 (f5)", "frame": 5, "est_lat": 12.9754374, "est_lon": 80.2206847, "true_lat": 12.975452, "true_lon": 80.2206774, "error_m": 1.806, "no_attitude_error_m": 15.783}, {"landmark_id": "LM03", "name": "Landmark B03 (f5)", "frame": 5, "est_lat": 12.9751714, "est_lon": 80.2205472, "true_lat": 12.9751808, "true_lon": 80.2205392, "error_m": 1.358, "no_attitude_error_m": 13.154}, {"landmark_id": "LM04", "name": "Landmark B10 (f5)", "frame": 5, "est_lat": 12.9750369, "est_lon": 80.2210541, "true_lat": 12.9750452, "true_lon": 80.2210461, "error_m": 1.266, "no_attitude_error_m": 12.977}, {"landmark_id": "LM05", "name": "Landmark TW01 (f5)", "frame": 5, "est_lat": 12.9752433, "est_lon": 80.220786, "true_lat": 12.9752531, "true_lon": 80.2207788, "error_m": 1.34, "no_attitude_error_m": 13.768}, {"landmark_id": "LM06", "name": "Landmark CAR02 (f5)", "frame": 5, "est_lat": 12.9753713, "est_lon": 80.2211173, "true_lat": 12.9753796, "true_lon": 80.2211106, "error_m": 1.174, "no_attitude_error_m": 15.642}, {"landmark_id": "LM07", "name": "Landmark TRK01 (f5)", "frame": 5, "est_lat": 12.9750357, "est_lon": 80.2205018, "true_lat": 12.9750452, "true_lon": 80.2204931, "error_m": 1.416, "no_attitude_error_m": 13.083}, {"landmark_id": "LM08", "name": "Landmark BOAT01 (f5)", "frame": 5, "est_lat": 12.975405, "est_lon": 80.2206204, "true_lat": 12.9754158, "true_lon": 80.2206129, "error_m": 1.45, "no_attitude_error_m": 14.887}, {"landmark_id": "LM09", "name": "Landmark BOAT02 (f5)", "frame": 5, "est_lat": 12.9751536, "est_lon": 80.2208229, "true_lat": 12.9751627, "true_lon": 80.2208157, "error_m": 1.278, "no_attitude_error_m": 13.274}, {"landmark_id": "LM10", "name": "Landmark B01 (f15)", "frame": 15, "est_lat": 12.975403, "est_lon": 80.2204512, "true_lat": 12.9754068, "true_lon": 80.220447, "error_m": 0.621, "no_attitude_error_m": 10.397}, {"landmark_id": "LM11", "name": "Landmark B02 (f15)", "frame": 15, "est_lat": 12.9754464, "est_lon": 80.2206824, "true_lat": 12.975452, "true_lon": 80.2206774, "error_m": 0.825, "no_attitude_error_m": 11.315}, {"landmark_id": "LM12", "name": "Landmark B03 (f15)", "frame": 15, "est_lat": 12.9751764, "est_lon": 80.220542, "true_lat": 12.9751808, "true_lon": 80.2205392, "error_m": 0.576, "no_attitude_error_m": 10.219}, {"landmark_id": "LM13", "name": "Landmark B04 (f15)", "frame": 15, "est_lat": 12.975369, "est_lon": 80.2213745, "true_lat": 12.9753796, "true_lon": 80.2213871, "error_m": 1.804, "no_attitude_error_m": 15.389}, {"landmark_id": "LM14", "name": "Landmark B10 (f15)", "frame": 15, "est_lat": 12.9750367, "est_lon": 80.2210487, "true_lat": 12.9750452, "true_lon": 80.2210461, "error_m": 0.986, "no_attitude_error_m": 10.774}, {"landmark_id": "LM15", "name": "Landmark TW01 (f15)", "frame": 15, "est_lat": 12.975247, "est_lon": 80.2207829, "true_lat": 12.9752531, "true_lon": 80.2207788, "error_m": 0.811, "no_attitude_error_m": 10.642}], "independent_landmarks": false, "same_simulator_provenance": true, "provenance_note": "Landmarks and simulated telemetry originate from the same physical flight simulator (place Android GNSS CSV in data/chennai/android_gnss_landmarks.csv for independent eval).", "monte_carlo": {"trials_per_regime": 250, "regimes": [{"regime": "Nominal", "trials": 250, "gnss_sigma_m": 1.2, "alt_sigma_m": 0.4, "att_sigma_deg": 0.35, "time_offset_s": 0.02, "mean_m": 1.723, "median_m": 1.609, "rmse_m": 1.942, "p90_m": 3.05, "within_10m_pct": 100.0}, {"regime": "Moderate", "trials": 250, "gnss_sigma_m": 2.5, "alt_sigma_m": 1.0, "att_sigma_deg": 0.8, "time_offset_s": 0.05, "mean_m": 3.415, "median_m": 3.199, "rmse_m": 3.884, "p90_m": 5.835, "within_10m_pct": 100.0}, {"regime": "Degraded", "trials": 250, "gnss_sigma_m": 4.5, "alt_sigma_m": 2.0, "att_sigma_deg": 1.5, "time_offset_s": 0.12, "mean_m": 6.138, "median_m": 5.779, "rmse_m": 6.952, "p90_m": 10.386, "within_10m_pct": 88.0}, {"regime": "Severe", "trials": 250, "gnss_sigma_m": 7.0, "alt_sigma_m": 3.5, "att_sigma_deg": 2.5, "time_offset_s": 0.25, "mean_m": 10.532, "median_m": 10.02, "rmse_m": 11.886, "p90_m": 17.443, "within_10m_pct": 49.6}], "nominal_covariance": {"sigma_east_m": 1.404, "sigma_north_m": 1.335}, "plot_path": "C:\\Users\\yokes\\MyCreations\\aegis-disaster-response\\outputs\\georef_mc_sweep.png"}}, "detection": {"dataset": "AEGIS-Geo Synthetic Chennai Michaung 2023 Mission (90 frames, full-mission eval; not held-out)", "training_data": "Heuristic HSV+Morphology ruleset (no trained weights); 8-class aerial taxonomy", "evaluated_on_held_out": false, "mAP50": 0.903, "per_class": {"person": {"precision": 1.0, "recall": 0.988, "ap50": 0.994}, "two_wheeler": {"precision": 0.769, "recall": 0.625, "ap50": 0.69}, "auto_rickshaw": {"precision": 1.0, "recall": 1.0, "ap50": 1.0}, "car": {"precision": 1.0, "recall": 1.0, "ap50": 1.0}, "bus": {"precision": 1.0, "recall": 1.0, "ap50": 1.0}, "truck": {"precision": 1.0, "recall": 1.0, "ap50": 1.0}, "boat": {"precision": 0.381, "recall": 1.0, "ap50": 0.552}, "building": {"precision": 0.975, "recall": 1.0, "ap50": 0.987}}, "tracking": {"id_switches": 498, "duplicate_rate": 0.259, "unique_tracks": 34, "unique_gt_objects": 27}}, "synthetic_flood_sar_iou": 0.967, "real_sar_eval": {"available": false, "source": "placeholder", "nrsc_ndem_iou": null, "real_flood_iou": null, "expected_files": ["data/real/s1_pre.npy (or .png/.tif)", "data/real/s1_post.npy (or .png/.tif)", "data/real/nrsc_ndem_flood.npy (or flood_label.npy/.png/.tif)", "data/real/bounds.json"], "note": "No real Chennai Michaung Sentinel-1 + NRSC NDEM tile found in data/real/. See data/real/README.md."}, "hand_dem": {"dem_source": "simulated", "mean_scene_hand_m": 1.5, "per_zone": {"Z1": {"mean_hand_m": 0.0, "hand_susceptibility": 1.0}, "Z2": {"mean_hand_m": 2.49, "hand_susceptibility": 0.584}, "Z3": {"mean_hand_m": 1.11, "hand_susceptibility": 0.815}, "Z4": {"mean_hand_m": 4.29, "hand_susceptibility": 0.285}}}, "embedding_analysis": {"model_name": "clay-v1.5", "h3_resolution": 9, "vector_backend": "numpy_ip", "s2_data_source": "simulated", "lookalike_prior": {"Z1": 1.0, "Z2": 0.975, "Z3": 0.965, "Z4": 0.959}, "embedding_change_vs_sar_auc": 1.0, "vulnerability_clusters": [{"zone_id": "Z1", "h3_cell": "899c110720a", "cluster": "high_vulnerability", "score": 0.998}, {"zone_id": "Z2", "h3_cell": "899c112720a", "cluster": "moderate_vulnerability", "score": 0.48}, {"zone_id": "Z3", "h3_cell": "899c1107208", "cluster": "moderate_vulnerability", "score": 0.462}, {"zone_id": "Z4", "h3_cell": "899c1127208", "cluster": "low_vulnerability", "score": 0.277}], "held_out_wards": ["Adyar", "Ennore", "Saidapet"], "ablation": {"auc_without_prior": 1.0, "auc_with_prior": 1.0, "ranking_without_prior": ["Z1", "Z2", "Z3", "Z4"], "ranking_with_prior": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false}}, "edge_benchmarks": [{"profile": "CPU 4-thread 720p (detector-only)", "hardware": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD (16 logical cores)", "compute": "CPU-only", "threads": 4, "resolution": "1280x720", "model": "OpenCV HSV+Morphology", "precision": "FP32/UINT8", "batch_size": 1, "includes_tracking_and_georef": false, "frames_benchmarked": 60, "fps": 78.36, "mean_latency_ms": 12.76, "p95_latency_ms": 15.2, "ram_rss_mb": 143.03}, {"profile": "CPU 4-thread 720p (det+track+georef)", "hardware": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD (16 logical cores)", "compute": "CPU-only", "threads": 4, "resolution": "1280x720", "model": "OpenCV HSV+Morphology + ByteTrack", "precision": "FP32/UINT8", "batch_size": 1, "includes_tracking_and_georef": true, "frames_benchmarked": 60, "fps": 32.41, "mean_latency_ms": 30.85, "p95_latency_ms": 37.09, "ram_rss_mb": 143.23}, {"profile": "CPU 2-thread 720p (det+track+georef)", "hardware": "AMD64 Family 26 Model 96 Stepping 0, AuthenticAMD (16 logical cores)", "compute": "CPU-only", "threads": 2, "resolution": "1280x720", "model": "OpenCV HSV+Morphology + ByteTrack", "precision": "FP32/UINT8", "batch_size": 1, "includes_tracking_and_georef": true, "frames_benchmarked": 60, "fps": 33.55, "mean_latency_ms": 29.8, "p95_latency_ms": 35.98, "ram_rss_mb": 144.28}], "degradation_tests": [{"scenario": "Image blur", "precision": 0.982, "recall": 0.916, "ap50_proxy": 0.948, "status": "degraded_pass"}, {"scenario": "Image low_light", "precision": 0.0, "recall": 0.0, "ap50_proxy": 0.0, "status": "degraded_fail"}, {"scenario": "GNSS dropout (5m sigma)", "mean_error_m": 7.209, "within_10m_pct": 73.3, "status": "pass"}, {"scenario": "Missing telemetry (50% dropped)", "landmarks_matched": 0, "landmarks_total": 15, "crashed": false, "status": "pass"}, {"scenario": "Gemini offline (no API key)", "source": "offline_fallback", "crashed": false, "status": "pass"}], "sensitivity": {"perturbation_pct": 20, "baseline_ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed_any": false, "top_zone_changed_any": false, "scenarios_tested": 10, "scenarios_with_rank_change": 0, "scenarios": [{"weight": "people_detected", "perturbation": "+20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "people_detected", "perturbation": "-20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "vulnerability_facilities", "perturbation": "+20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "vulnerability_facilities", "perturbation": "-20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "flood_severity", "perturbation": "+20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "flood_severity", "perturbation": "-20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "inaccessibility", "perturbation": "+20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "inaccessibility", "perturbation": "-20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "hand_susceptibility", "perturbation": "+20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "hand_susceptibility", "perturbation": "-20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}]}, "gemini_verification": {"clusters_queried": 4, "records_checked": 13, "agreed": 13, "agreement_rate": 1.0}, "available_resources": {"rescue_boats": 4, "airlift_sorties": 2, "medical_units": 3, "road_crews": 3}, "pipeline": {"detections_count": 34, "onboard_fps": 53.47, "georef_mean_error_m": 1.215, "top_zone": "Velachery (Ward 177)", "sensitivity": {"perturbation_pct": 20, "baseline_ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed_any": false, "top_zone_changed_any": false, "scenarios_tested": 10, "scenarios_with_rank_change": 0, "scenarios": [{"weight": "people_detected", "perturbation": "+20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "people_detected", "perturbation": "-20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "vulnerability_facilities", "perturbation": "+20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "vulnerability_facilities", "perturbation": "-20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "flood_severity", "perturbation": "+20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "flood_severity", "perturbation": "-20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "inaccessibility", "perturbation": "+20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "inaccessibility", "perturbation": "-20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "hand_susceptibility", "perturbation": "+20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}, {"weight": "hand_susceptibility", "perturbation": "-20%", "ranking": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false, "top_zone_changed": false}]}, "hand_dem": {"dem_source": "simulated", "mean_scene_hand_m": 1.5, "per_zone": {"Z1": {"mean_hand_m": 0.0, "hand_susceptibility": 1.0}, "Z2": {"mean_hand_m": 2.49, "hand_susceptibility": 0.584}, "Z3": {"mean_hand_m": 1.11, "hand_susceptibility": 0.815}, "Z4": {"mean_hand_m": 4.29, "hand_susceptibility": 0.285}}}, "embedding_analysis": {"model_name": "clay-v1.5", "h3_resolution": 9, "vector_backend": "numpy_ip", "s2_data_source": "simulated", "lookalike_prior": {"Z1": 1.0, "Z2": 0.975, "Z3": 0.965, "Z4": 0.959}, "embedding_change_vs_sar_auc": 1.0, "vulnerability_clusters": [{"zone_id": "Z1", "h3_cell": "899c110720a", "cluster": "high_vulnerability", "score": 0.998}, {"zone_id": "Z2", "h3_cell": "899c112720a", "cluster": "moderate_vulnerability", "score": 0.48}, {"zone_id": "Z3", "h3_cell": "899c1107208", "cluster": "moderate_vulnerability", "score": 0.462}, {"zone_id": "Z4", "h3_cell": "899c1127208", "cluster": "low_vulnerability", "score": 0.277}], "held_out_wards": ["Adyar", "Ennore", "Saidapet"], "ablation": {"auc_without_prior": 1.0, "auc_with_prior": 1.0, "ranking_without_prior": ["Z1", "Z2", "Z3", "Z4"], "ranking_with_prior": ["Z1", "Z2", "Z3", "Z4"], "ranking_changed": false}}, "gemini_verification": {"clusters_queried": 4, "records_checked": 13, "agreed": 13, "agreement_rate": 1.0}, "field_summary": {"mission_id": "CHENNAI_MICHAUNG_2023", "english": "Mission CHENNAI_MICHAUNG_2023: 9 people, 19 vehicles, and 6 buildings detected. Flood impact: 4 flooded buildings and 4 blocked road segments. Priority #1: Velachery (Ward 177) (Z1), score 64.69, access isolated, nearest facility Velachery Government Hospital, ETA 8.6 min.", "tamil": "\u0ba4\u0bbf\u0b9f\u0bcd\u0b9f\u0bae\u0bcd CHENNAI_MICHAUNG_2023: 9 \u0ba8\u0baa\u0bb0\u0bcd\u0b95\u0bb3\u0bcd, 19 \u0bb5\u0bbe\u0b95\u0ba9\u0b99\u0bcd\u0b95\u0bb3\u0bcd, 6 \u0b95\u0b9f\u0bcd\u0b9f\u0bbf\u0b9f\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0b95\u0ba3\u0bcd\u0b9f\u0bb1\u0bbf\u0baf\u0baa\u0bcd\u0baa\u0b9f\u0bcd\u0b9f\u0ba9. \u0bb5\u0bc6\u0bb3\u0bcd\u0bb3 \u0baa\u0bbe\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0bc1: 4 \u0b95\u0b9f\u0bcd\u0b9f\u0bbf\u0b9f\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0bae\u0bb1\u0bcd\u0bb1\u0bc1\u0bae\u0bcd 4 \u0b9a\u0bbe\u0bb2\u0bc8\u0b95\u0bb3\u0bcd \u0baa\u0bbe\u0ba4\u0bbf\u0b95\u0bcd\u0b95\u0baa\u0bcd\u0baa\u0b9f\u0bcd\u0b9f\u0bc1\u0bb3\u0bcd\u0bb3\u0ba9. \u0bae\u0bc1\u0ba9\u0bcd\u0ba9\u0bc1\u0bb0\u0bbf\u0bae\u0bc8 #1: Velachery (Ward 177) (Z1), \u0bae\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0bc6\u0ba3\u0bcd 64.69, \u0b85\u0ba3\u0bc1\u0b95\u0bb2\u0bcd isolated, \u0b85\u0bb0\u0bc1\u0b95\u0bbf\u0bb2\u0bc1\u0bb3\u0bcd\u0bb3 \u0bae\u0bc8\u0baf\u0bae\u0bcd Velachery Government Hospital, ETA 8.6 \u0ba8\u0bbf\u0bae\u0bbf\u0b9f\u0bae\u0bcd.", "numbers_validated": true, "unmatched_numbers": {"english": [], "tamil": []}}, "available_resources": {"rescue_boats": 4, "airlift_sorties": 2, "medical_units": 3, "road_crews": 3}, "gemini_stats": {"calls_attempted": 12, "calls_live": 0, "cache_hits": 4, "cache_hit_rate_pct": 33.3, "fallbacks_used": 8, "total_input_tokens": 0, "total_output_tokens": 0, "model_configured": "gemini-3.8-flash"}}}, "field_summary": {"mission_id": "CHENNAI_MICHAUNG_2023", "english": "Mission CHENNAI_MICHAUNG_2023: 9 people, 19 vehicles, and 6 buildings detected. Flood impact: 4 flooded buildings and 4 blocked road segments. Priority #1: Velachery (Ward 177) (Z1), score 64.69, access isolated, nearest facility Velachery Government Hospital, ETA 8.6 min.", "tamil": "\u0ba4\u0bbf\u0b9f\u0bcd\u0b9f\u0bae\u0bcd CHENNAI_MICHAUNG_2023: 9 \u0ba8\u0baa\u0bb0\u0bcd\u0b95\u0bb3\u0bcd, 19 \u0bb5\u0bbe\u0b95\u0ba9\u0b99\u0bcd\u0b95\u0bb3\u0bcd, 6 \u0b95\u0b9f\u0bcd\u0b9f\u0bbf\u0b9f\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0b95\u0ba3\u0bcd\u0b9f\u0bb1\u0bbf\u0baf\u0baa\u0bcd\u0baa\u0b9f\u0bcd\u0b9f\u0ba9. \u0bb5\u0bc6\u0bb3\u0bcd\u0bb3 \u0baa\u0bbe\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0bc1: 4 \u0b95\u0b9f\u0bcd\u0b9f\u0bbf\u0b9f\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0bae\u0bb1\u0bcd\u0bb1\u0bc1\u0bae\u0bcd 4 \u0b9a\u0bbe\u0bb2\u0bc8\u0b95\u0bb3\u0bcd \u0baa\u0bbe\u0ba4\u0bbf\u0b95\u0bcd\u0b95\u0baa\u0bcd\u0baa\u0b9f\u0bcd\u0b9f\u0bc1\u0bb3\u0bcd\u0bb3\u0ba9. \u0bae\u0bc1\u0ba9\u0bcd\u0ba9\u0bc1\u0bb0\u0bbf\u0bae\u0bc8 #1: Velachery (Ward 177) (Z1), \u0bae\u0ba4\u0bbf\u0baa\u0bcd\u0baa\u0bc6\u0ba3\u0bcd 64.69, \u0b85\u0ba3\u0bc1\u0b95\u0bb2\u0bcd isolated, \u0b85\u0bb0\u0bc1\u0b95\u0bbf\u0bb2\u0bc1\u0bb3\u0bcd\u0bb3 \u0bae\u0bc8\u0baf\u0bae\u0bcd Velachery Government Hospital, ETA 8.6 \u0ba8\u0bbf\u0bae\u0bbf\u0b9f\u0bae\u0bcd.", "numbers_validated": true, "unmatched_numbers": {"english": [], "tamil": []}}};
+    const statusText = document.querySelector("#status-region > span");
+    document.getElementById("mission-subtitle").textContent =
+      DATA.plan.mission_id + " — " + DATA.plan.summary;
+
+    const modeBadge = document.getElementById("mode-badge");
+    modeBadge.textContent = DATA.plan.offline_fallback_used
+      ? "OFFLINE FALLBACK (" + DATA.plan.model_used + ")"
+      : "GEMINI LIVE (" + DATA.plan.model_used + ")";
+
+    // Populate KPI strip & Data/Method tab strictly from results.json
+    if (DATA.eval_results) {
+      const er = DATA.eval_results;
+      if (er.is_synthetic_scenario) {
+        document.getElementById("synthetic-banner").classList.add("visible");
+      }
+      const g = er.georeferencing;
+      document.getElementById("kpi-georef").textContent = g.mean_error_m + " m mean (N=" + g.sample_size + ")";
+      document.getElementById("kpi-georef-sub").textContent =
+        g.within_10m_pct + "% of landmarks within 10 m · Ablation: " + g.ablation_no_attitude_mean_m + " m";
+
+      const fullBench = (er.edge_benchmarks || []).find((b) => b.includes_tracking_and_georef) || (er.edge_benchmarks || [])[0];
+      if (fullBench) {
+        document.getElementById("kpi-edge").textContent = fullBench.fps + " FPS (" + fullBench.threads + "-thr full)";
+        document.getElementById("kpi-edge-sub").textContent =
+          fullBench.mean_latency_ms + " ms · " + fullBench.ram_rss_mb + " MB · " + fullBench.hardware;
+      }
+
+      const det = er.detection;
+      document.getElementById("kpi-dets").textContent =
+        "mAP50 " + det.mAP50 + " · " + DATA.detections.length + " tracks";
+      document.getElementById("kpi-dets-sub").textContent =
+        "ID switches: " + det.tracking.id_switches + " · Dup rate: " + det.tracking.duplicate_rate +
+        (det.evaluated_on_held_out ? "" : " · Not held-out");
+
+      const realSar = er.real_sar_eval || {};
+      document.getElementById("kpi-sar").textContent =
+        er.synthetic_flood_sar_iou + " IoU (synthetic)";
+      document.getElementById("kpi-sar-sub").textContent = realSar.available
+        ? "Real Sen1Floods11 IoU: " + realSar.real_flood_iou
+        : "Real SAR tile: placeholder (data/real/)";
+
+      // Provenance Table
+      const provTbody = document.getElementById("provenance-tbody");
+      (er.data_provenance || []).forEach((row) => {
+        const tr = document.createElement("tr");
+        const cls = row.data_type.includes("real") ? "type-real" : "type-synthetic";
+        tr.innerHTML = `<td><strong>${row.input}</strong></td><td><code>${row.source}</code></td><td><span class="badge-type ${cls}">${row.data_type}</span></td><td>${row.licence}</td><td>${row.known_limits}</td>`;
+        provTbody.appendChild(tr);
+      });
+      document.getElementById("real-sar-note").textContent =
+        "Real Sentinel-1 / Sen1Floods11 status: " + (realSar.note || "Not evaluated");
+
+      // Georef Provenance, Monte Carlo Table & Landmark Table
+      document.getElementById("georef-prov-note").textContent =
+        (g.provenance_note || "") + " (Same simulator: " + g.same_simulator_provenance + ")";
+      const mcTbody = document.getElementById("mc-tbody");
+      ((g.monte_carlo || {}).regimes || []).forEach((r) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><strong>${r.regime}</strong></td><td>${r.trials}</td><td>${r.gnss_sigma_m} m</td><td>${r.alt_sigma_m} m</td><td>${r.att_sigma_deg}&deg;</td><td>${r.time_offset_s} s</td><td>${r.mean_m} m</td><td>${r.median_m} m</td><td>${r.rmse_m} m</td><td>${r.p90_m} m</td><td>${r.within_10m_pct}%</td>`;
+        mcTbody.appendChild(tr);
+      });
+      const lmTbody = document.getElementById("landmark-tbody");
+      (g.per_landmark_errors_m || []).forEach((lm) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${lm.landmark_id} (${lm.name})</td><td>${lm.frame}</td><td>${lm.true_lat}, ${lm.true_lon}</td><td>${lm.est_lat}, ${lm.est_lon}</td><td><strong>${lm.error_m}</strong></td><td>${lm.no_attitude_error_m}</td>`;
+        lmTbody.appendChild(tr);
+      });
+
+      // Detection Table
+      document.getElementById("det-split-note").textContent =
+        "Dataset: " + det.dataset + " | Held-out split: " + det.evaluated_on_held_out +
+        " | Tracking: " + det.tracking.unique_tracks + " tracks, " + det.tracking.id_switches +
+        " ID switches, duplicate rate " + det.tracking.duplicate_rate;
+      const detMetTbody = document.getElementById("det-metrics-tbody");
+      Object.entries(det.per_class || {}).forEach(([clsName, m]) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><strong>${clsName}</strong></td><td>${m.precision}</td><td>${m.recall}</td><td>${m.ap50}</td>`;
+        detMetTbody.appendChild(tr);
+      });
+
+      // Edge Benchmark Table
+      const benchTbody = document.getElementById("bench-tbody");
+      (er.edge_benchmarks || []).forEach((b) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><strong>${b.profile}</strong></td><td>${b.hardware}</td><td>${b.resolution}</td><td>${b.model} (${b.precision})</td><td>${b.batch_size}</td><td>${b.includes_tracking_and_georef}</td><td><strong>${b.fps}</strong></td><td>${b.mean_latency_ms}</td><td>${b.p95_latency_ms}</td><td>${b.ram_rss_mb}</td>`;
+        benchTbody.appendChild(tr);
+      });
+
+      // Degradation Tests Table
+      const degTbody = document.getElementById("degradation-tbody");
+      (er.degradation_tests || []).forEach((d) => {
+        const tr = document.createElement("tr");
+        const details = Object.entries(d)
+          .filter(([k]) => k !== "scenario" && k !== "status")
+          .map(([k, v]) => `${k}: ${v}`)
+          .join(" · ");
+        tr.innerHTML = `<td><strong>${d.scenario}</strong></td><td>${details}</td><td><code>${d.status}</code></td>`;
+        degTbody.appendChild(tr);
+      });
+
+      // Clay v1.5 Embeddings & Ablation
+      const emb = er.embedding_analysis || {};
+      const abl = emb.ablation || {};
+      document.getElementById("clay-summary").textContent =
+        `Model: ${emb.model_name || "clay-v1.5"} (${emb.vector_backend || "numpy_ip"}, S2: ${emb.s2_data_source || "simulated"}) | ` +
+        `Change-vs-SAR AUC: ${emb.embedding_change_vs_sar_auc ?? "N/A"} | ` +
+        `Ablation AUC (without prior -> with prior): ${abl.auc_without_prior ?? "N/A"} -> ${abl.auc_with_prior ?? "N/A"} | ` +
+        `Ranking changed: ${abl.ranking_changed} | Held-out wards: ${(emb.held_out_wards || []).join(", ")}`;
+      const clayTbody = document.getElementById("clay-tbody");
+      (emb.vulnerability_clusters || []).forEach((c) => {
+        const tr = document.createElement("tr");
+        const prior = (emb.lookalike_prior || {})[c.zone_id] ?? "N/A";
+        tr.innerHTML = `<td><strong>${c.zone_id}</strong></td><td><code>${c.h3_cell}</code></td><td>${prior}</td><td>${c.cluster}</td><td>${c.score}</td>`;
+        clayTbody.appendChild(tr);
+      });
+    }
+    if (DATA.plan.recommendations.length > 0) {
+      const top = DATA.plan.recommendations[0];
+      document.getElementById("kpi-top").textContent = top.zone_name;
+      document.getElementById("kpi-top-sub").textContent =
+        "Score " + top.priority_score + "/100 · " + top.accessibility_status;
+    }
+
+    // Tab switching
+    const tabs = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".panel");
+    function switchTab(tabId) {
+      tabs.forEach((b) => {
+        const active = b.id === tabId;
+        b.setAttribute("aria-selected", active ? "true" : "false");
+        const target = document.getElementById(b.getAttribute("aria-controls"));
+        target.classList.toggle("active", active);
+      });
+      if (tabId === "tab-map" && window._aegisMap) {
+        setTimeout(() => window._aegisMap.invalidateSize(), 60);
+      }
+    }
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchTab(btn.id);
+        statusText.textContent = "Switched to " + btn.textContent + ".";
+      });
+    });
+
+    // Leaflet Map with Street + Satellite Basemaps
+    const map = L.map("map").setView([DATA.origin.lat, DATA.origin.lon], 17);
+    window._aegisMap = map;
+    const osmBase = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 20
+    }).addTo(map);
+    const satBase = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      { attribution: "Tiles &copy; Esri", maxZoom: 20 }
+    );
+    L.control.layers({ "Street Map": osmBase, "Satellite Imagery": satBase }).addTo(map);
+
+    // Map Overlays
+    const layerDefs = [];
+    if (DATA.flood_geojson) {
+      const floodLayer = L.geoJSON(DATA.flood_geojson, {
+        style: { color: "#0072b2", weight: 2, fillColor: "#0072b2", fillOpacity: 0.28 }
+      }).bindPopup("SAR-derived Flood Extent").addTo(map);
+      layerDefs.push({ name: "Flood Extent", color: "#0072b2", layer: floodLayer });
+    }
+
+    const zoneGroup = L.layerGroup().addTo(map);
+    const zoneCircles = {};
+    DATA.zones.forEach((z) => {
+      const rec = DATA.plan.recommendations.find((r) => r.zone_id === z.zone_id);
+      const col = rec && rec.rank === 1 ? "#d55e00" : "#475569";
+      const circle = L.circle([z.lat, z.lon], {
+        radius: z.radius_m,
+        color: col,
+        weight: 2,
+        dashArray: "5,5",
+        fillOpacity: 0.06
+      }).bindPopup(`<strong>${z.zone_name} (${z.zone_id})</strong><br/>Score: ${rec ? rec.priority_score : "N/A"}/100`).addTo(zoneGroup);
+      zoneCircles[z.zone_id] = circle;
+    });
+    layerDefs.push({ name: "Priority Zones", color: "#d55e00", layer: zoneGroup });
+
+    const uavLayer = L.polyline(DATA.uav_path, { color: "#0f172a", weight: 2, dashArray: "6,4" })
+      .bindPopup("UAV Flight Path").addTo(map);
+    layerDefs.push({ name: "UAV Path", color: "#0f172a", layer: uavLayer });
+
+    const roadGroup = L.layerGroup().addTo(map);
+    DATA.blocked_edges.forEach(([u, v]) => {
+      const nu = DATA.road_nodes[u], nv = DATA.road_nodes[v];
+      L.polyline([[nu.lat, nu.lon], [nv.lat, nv.lon]], { color: "#cc79a7", weight: 4 })
+        .bindPopup("Blocked road: " + u + " to " + v).addTo(roadGroup);
+    });
+    DATA.passable_edges.forEach(([u, v]) => {
+      const nu = DATA.road_nodes[u], nv = DATA.road_nodes[v];
+      L.polyline([[nu.lat, nu.lon], [nv.lat, nv.lon]], { color: "#64748b", weight: 2 })
+        .bindPopup("Passable road: " + u + " to " + v).addTo(roadGroup);
+    });
+    layerDefs.push({ name: "Roads (Blocked/Open)", color: "#cc79a7", layer: roadGroup });
+
+    const detGroup = L.markerClusterGroup({ maxClusterRadius: 28 }).addTo(map);
+    const ellipseGroup = L.layerGroup().addTo(map);
+    const detMarkers = {};
+    const clsMeta = {
+      person: { color: "#d55e00", glyph: "P", cls: "cls-person" },
+      two_wheeler: { color: "#0891b2", glyph: "2W", cls: "cls-two_wheeler" },
+      auto_rickshaw: { color: "#eab308", glyph: "AR", cls: "cls-auto_rickshaw" },
+      car: { color: "#e69f00", glyph: "C", cls: "cls-car" },
+      bus: { color: "#9333ea", glyph: "BU", cls: "cls-bus" },
+      truck: { color: "#16a34a", glyph: "TR", cls: "cls-truck" },
+      boat: { color: "#0f172a", glyph: "BT", cls: "cls-boat" },
+      building: { color: "#7c3aed", glyph: "B", cls: "cls-building" }
+    };
+
+    const nomCov = ((DATA.eval_results || {}).georeferencing || {}).monte_carlo
+      ? DATA.eval_results.georeferencing.monte_carlo.nominal_covariance
+      : { sigma_east_m: 1.4, sigma_north_m: 1.3 };
+    const rx95 = 2.4477 * (nomCov.sigma_east_m || 1.4);
+    const ry95 = 2.4477 * (nomCov.sigma_north_m || 1.3);
+
+    function makeErrorEllipse(lat, lon, rxM, ryM) {
+      const pts = [];
+      const cosLat = Math.max(0.1, Math.cos(lat * Math.PI / 180));
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        const dLat = (ryM * Math.sin(a)) / 111320.0;
+        const dLon = (rxM * Math.cos(a)) / (111320.0 * cosLat);
+        pts.push([lat + dLat, lon + dLon]);
+      }
+      return L.polygon(pts, {
+        color: "#475569",
+        weight: 1,
+        dashArray: "3,3",
+        fillColor: "#94a3b8",
+        fillOpacity: 0.14
+      });
+    }
+
+    DATA.detections.forEach((d) => {
+      const meta = clsMeta[d.class] || { color: "#1e293b", glyph: "?", cls: "cls-building" };
+      const icon = L.divIcon({
+        className: "",
+        html: `<div class="cls-icon ${meta.cls}" style="width:22px;height:22px;">${meta.glyph}</div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+      const gemTxt = d.verified_by_gemini === null || d.verified_by_gemini === undefined
+        ? "null (high conf / unqueried)"
+        : String(d.verified_by_gemini);
+      const m = L.marker([d.lat, d.lon], { icon }).bindPopup(
+        `<strong>${d.id}</strong> (${d.class})<br/>Track ID: #${d.track_id} | Conf: ${d.confidence}<br/>Lat/Lon: ${d.lat}, ${d.lon}<br/>Time: ${d.timestamp_utc} (f${d.frame})<br/>verified_by_gemini: <code>${gemTxt}</code>`
+      );
+      m.on("click", () => {
+        setReplayFrame(Math.min(d.frame, DATA.uav_frames.length - 1));
+        statusText.textContent = "Detection " + d.id + " (" + d.class + ") synced video to frame " + d.frame + " (" + d.timestamp_utc + ").";
+      });
+      detGroup.addLayer(m);
+      detMarkers[d.id] = m;
+
+      makeErrorEllipse(d.lat, d.lon, rx95, ry95)
+        .bindPopup(`95% Error Ellipse (${d.id}): ±${rx95.toFixed(2)}m E, ±${ry95.toFixed(2)}m N`)
+        .addTo(ellipseGroup);
+    });
+    layerDefs.push({ name: "Person / Vehicles / Boats / Bldgs (8-cls)", color: "#d55e00", layer: detGroup });
+    layerDefs.push({ name: "95% Error Ellipses", color: "#64748b", layer: ellipseGroup });
+
+    const routeGroup = L.layerGroup().addTo(map);
+    DATA.facilities.forEach((f) => {
+      L.marker([f.lat, f.lon]).bindPopup(`<strong>${f.name}</strong> (${f.type})`).addTo(routeGroup);
+    });
+    DATA.plan.recommendations.forEach((rec) => {
+      if (rec.route_coords && rec.route_coords.length >= 2) {
+        L.polyline(rec.route_coords, { color: "#009e73", weight: 4 })
+          .bindPopup(`Route to #${rec.rank} ${rec.zone_name} (${rec.route_distance_m} m)`).addTo(routeGroup);
+      }
+    });
+    layerDefs.push({ name: "Routes & Facilities", color: "#009e73", layer: routeGroup });
+
+    // Render interactive Layer Toggles in Dock
+    const toggleBox = document.getElementById("layer-toggles");
+    layerDefs.forEach((ld) => {
+      const lbl = document.createElement("label");
+      lbl.className = "layer-toggle";
+      lbl.innerHTML = `<input type="checkbox" checked /> <span class="swatch" style="background:${ld.color}"></span> <span>${ld.name}</span>`;
+      const cb = lbl.querySelector("input");
+      cb.addEventListener("change", () => {
+        if (cb.checked) map.addLayer(ld.layer);
+        else map.removeLayer(ld.layer);
+      });
+      toggleBox.appendChild(lbl);
+    });
+
+    // Live UAV Drone Marker synced with Replay Scrubber
+    const uavMarker = L.circleMarker([DATA.uav_frames[0].lat, DATA.uav_frames[0].lon], {
+      radius: 8,
+      color: "#ffffff",
+      weight: 2,
+      fillColor: "#0f172a",
+      fillOpacity: 1
+    }).bindPopup("Live UAV Position").addTo(map);
+
+    const frameSlider = document.getElementById("frame-slider");
+    const replayImg = document.getElementById("replay-img");
+    const frameLabel = document.getElementById("frame-label");
+    const btnPlay = document.getElementById("btn-play");
+    frameSlider.max = Math.max(0, DATA.uav_frames.length - 1);
+
+    function setReplayFrame(idx) {
+      const f = DATA.uav_frames[idx];
+      if (!f) return;
+      frameSlider.value = idx;
+      replayImg.src = "/api/frame/" + f.frame;
+      frameLabel.textContent = "Frame " + f.frame + " · Alt " + f.alt.toFixed(1) + "m";
+      uavMarker.setLatLng([f.lat, f.lon]);
+    }
+    frameSlider.addEventListener("input", () => setReplayFrame(parseInt(frameSlider.value, 10)));
+
+    let playTimer = null;
+    btnPlay.addEventListener("click", () => {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+        btnPlay.textContent = "Play";
+        return;
+      }
+      btnPlay.textContent = "Pause";
+      playTimer = setInterval(() => {
+        let next = parseInt(frameSlider.value, 10) + 1;
+        if (next >= DATA.uav_frames.length) next = 0;
+        setReplayFrame(next);
+      }, 120);
+    });
+
+    // SAR Pre/Post Compare Slider
+    const sarSlider = document.getElementById("sar-slider");
+    const sarPostImg = document.getElementById("sar-post-img");
+    const sarLabel = document.getElementById("sar-label");
+    sarSlider.addEventListener("input", () => {
+      const v = parseInt(sarSlider.value, 10);
+      sarPostImg.style.opacity = (v / 100).toFixed(2);
+      sarLabel.textContent = v === 0 ? "Pre-flood 100%" : v === 100 ? "Post-flood 100%" : "Post-flood " + v + "%";
+    });
+
+    // Zoom to fit all mission detections & zones
+    function zoomToMission() {
+      const pts = DATA.detections.map((d) => [d.lat, d.lon]);
+      DATA.zones.forEach((z) => pts.push([z.lat, z.lon]));
+      if (pts.length > 0) map.fitBounds(pts, { padding: [32, 32] });
+    }
+    document.getElementById("btn-zoom-fit").addEventListener("click", zoomToMission);
+    zoomToMission();
+
+    // Priority Weight Legend + Evidence Drawer + Plan Tab
+    const wLegend = document.getElementById("weight-legend");
+    if (DATA.plan.recommendations.length > 0) {
+      const w = DATA.plan.recommendations[0].score_breakdown.weights || {};
+      wLegend.innerHTML = `
+        <span><span class="swatch" style="background:#d55e00"></span>People (${w.people_detected ?? 0.30})</span>
+        <span><span class="swatch" style="background:#e69f00"></span>Vuln (${w.vulnerability_facilities ?? 0.22})</span>
+        <span><span class="swatch" style="background:#0072b2"></span>Flood (${w.flood_severity ?? 0.23})</span>
+        <span><span class="swatch" style="background:#cc79a7"></span>Access (${w.inaccessibility ?? 0.15})</span>
+        <span><span class="swatch" style="background:#009e73"></span>HAND (${w.hand_susceptibility ?? 0.10})</span>`;
+    }
+
+    const drawer = document.getElementById("evidence-drawer");
+    const drawerTitle = document.getElementById("drawer-title");
+    const drawerBody = document.getElementById("drawer-body");
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      drawer.setAttribute("aria-hidden", "true");
+    }
+    document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+
+    function openZoneDrawer(rec) {
+      const bd = rec.score_breakdown;
+      const sens = (DATA.eval_results || {}).sensitivity || {};
+      const sensTxt = sens.perturbation_pct
+        ? `±${sens.perturbation_pct}% weight sweep (${sens.scenarios_tested} scenarios): ` +
+          (sens.ranking_changed_any ? `${sens.scenarios_with_rank_change} rank change(s)` : "ranking unchanged")
+        : "Sensitivity data unavailable";
+      const evButtons = (rec.evidence_ids || []).map(
+        (id) => `<button type="button" class="btn-sm ev-jump" data-det="${id}" style="margin:2px 4px 2px 0;">${id}</button>`
+      ).join("") || '<span class="ev-chip">SAR_FLOOD_MASK</span>';
+      const alloc = rec.allocated_resources || {};
+      drawerTitle.textContent = `#${rec.rank} ${rec.zone_name} (${rec.priority_score}/100)`;
+      drawerBody.innerHTML = `
+        <div class="drawer-section">
+          <h3>Impact Summary</h3>
+          <p><strong>People detected:</strong> ${rec.people_detected} (Exposed pop: ${rec.population_exposed})</p>
+          <p><strong>Flooded buildings:</strong> ${rec.flooded_buildings} &middot; <strong>Blocked roads:</strong> ${rec.blocked_roads}</p>
+          <p><strong>Access:</strong> ${rec.accessibility_status.replace("_", " ")} from ${rec.nearest_facility}</p>
+        </div>
+        <div class="drawer-section">
+          <h3>Score Breakdown &amp; HAND Susceptibility</h3>
+          <p>People: <strong>${bd.people_score}</strong> &middot; Vuln: <strong>${bd.vulnerability_score}</strong> &middot; Flood: <strong>${bd.flood_score}</strong> &middot; Access: <strong>${bd.inaccessibility_score}</strong> &middot; HAND: <strong>${bd.hand_score ?? 0}</strong></p>
+          <p><strong>Mean HAND:</strong> ${rec.mean_hand_m ?? "N/A"} m (Susceptibility prior: ${rec.hand_susceptibility ?? 0})</p>
+          ${rec.why_ranked_above_next ? `<p><em>${rec.why_ranked_above_next}</em></p>` : ""}
+          <p><strong>Sensitivity:</strong> ${sensTxt}</p>
+        </div>
+        <div class="drawer-section">
+          <h3>Concrete Action &amp; Resource Allocation</h3>
+          <p><strong>ETA:</strong> ${rec.eta_minutes ?? "N/A"} min (${rec.eta_assumptions || ""})</p>
+          <p><strong>Allocated units:</strong> Boats ${alloc.rescue_boats || 0}, Airlift ${alloc.airlift_sorties || 0}, Medical ${alloc.medical_units || 0}, Road Crews ${alloc.road_crews || 0}</p>
+          <p>${rec.resource_deployment.join("<br/>")}</p>
+        </div>
+        <div class="drawer-section">
+          <h3>Linked Detection Evidence (click to locate &amp; seek video)</h3>
+          <div>${evButtons}</div>
+        </div>
+        <div class="drawer-section">
+          <h3>Operational Rationale</h3>
+          <p>${rec.rationale}</p>
+        </div>`;
+      drawerBody.querySelectorAll(".ev-jump").forEach((b) => {
+        b.addEventListener("click", () => {
+          const detId = b.getAttribute("data-det");
+          const d = DATA.detections.find((x) => x.id === detId);
+          if (d) {
+            map.setView([d.lat, d.lon], 19);
+            if (detMarkers[d.id]) detMarkers[d.id].openPopup();
+            setReplayFrame(Math.min(d.frame, DATA.uav_frames.length - 1));
+          }
+        });
+      });
+      drawer.classList.add("open");
+      drawer.setAttribute("aria-hidden", "false");
+    }
+
+    const sbZones = document.getElementById("sidebar-zones");
+    const planContainer = document.getElementById("plan-container");
+    DATA.plan.recommendations.forEach((rec) => {
+      const bd = rec.score_breakdown;
+      const zObj = DATA.zones.find((z) => z.zone_id === rec.zone_id);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "zone-btn";
+      btn.innerHTML = `
+        <div class="zone-head">
+          <span>#${rec.rank} ${rec.zone_name}</span>
+          <span>${rec.priority_score}/100</span>
+        </div>
+        <div class="score-bar" title="People ${bd.people_score} | Vulnerability ${bd.vulnerability_score} | Flood ${bd.flood_score} | Inaccessibility ${bd.inaccessibility_score}">
+          <span style="width:${bd.people_score}%;background:#d55e00"></span>
+          <span style="width:${bd.vulnerability_score}%;background:#e69f00"></span>
+          <span style="width:${bd.flood_score}%;background:#0072b2"></span>
+          <span style="width:${bd.inaccessibility_score}%;background:#cc79a7"></span>
+        </div>
+        <p class="zone-meta">
+          <span class="access-pill acc-${rec.accessibility_status}">${rec.accessibility_status.replace("_", " ")}</span>
+          ETA ${rec.eta_minutes ?? "N/A"}m &middot; ${rec.nearest_facility}
+        </p>`;
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".zone-btn").forEach((el) => el.classList.remove("selected"));
+        btn.classList.add("selected");
+        if (zObj) {
+          map.setView([zObj.lat, zObj.lon], 18);
+          if (zoneCircles[rec.zone_id]) zoneCircles[rec.zone_id].openPopup();
+        }
+        openZoneDrawer(rec);
+        statusText.textContent = "Opened evidence drawer for " + rec.zone_name + " (Rank #" + rec.rank + ").";
+      });
+      sbZones.appendChild(btn);
+
+      const zonesTbody = document.getElementById("zones-tbody");
+      const zTr = document.createElement("tr");
+      zTr.innerHTML = `<td>#${rec.rank}</td><td><strong>${rec.zone_name}</strong> (${rec.zone_id})</td><td>${rec.priority_score}</td><td>${rec.accessibility_status}</td><td>${rec.people_detected}</td><td>${rec.flooded_buildings}</td><td>${rec.blocked_roads}</td><td>${rec.eta_minutes ?? "N/A"}</td>`;
+      zonesTbody.appendChild(zTr);
+
+      const card = document.createElement("div");
+      card.className = "plan-entry";
+      const chips = (rec.evidence_ids || []).map((id) => `<span class="ev-chip">${id}</span>`).join("");
+      const reviewBadge = rec.needs_human_review
+        ? `<span class="badge-type type-synthetic" style="margin-left:8px;">Needs Human Review</span>`
+        : "";
+      card.innerHTML = `<h3>Rank #${rec.rank}: ${rec.zone_name} (${rec.zone_id}) — ${rec.priority_score}/100 ${reviewBadge}</h3>
+        <p><strong>Score Breakdown:</strong> People ${bd.people_score} &middot; Vulnerability ${bd.vulnerability_score} &middot; Flood ${bd.flood_score} &middot; Inaccessibility ${bd.inaccessibility_score}</p>
+        <p><strong>ETA:</strong> ${rec.eta_minutes ?? "N/A"} min (${rec.eta_assumptions || ""})</p>
+        <p><strong>Resources:</strong> ${rec.resource_deployment.join(" &middot; ")}</p>
+        <p><strong>Evidence IDs:</strong> ${chips || '<span class="ev-chip">SAR_FLOOD_MASK</span>'}</p>
+        <p>${rec.rationale}</p>
+        ${rec.why_ranked_above_next ? `<p><em>${rec.why_ranked_above_next}</em></p>` : ""}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+          <input type="text" class="audit-reason" placeholder="Reason for approve/reject..." style="flex:1;min-width:200px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;" />
+          <button type="button" class="btn-sm btn-approve" style="background:#009e73;color:#fff;border-color:#009e73;">Approve</button>
+          <button type="button" class="btn-sm btn-reject" style="background:#d55e00;color:#fff;border-color:#d55e00;">Reject</button>
+        </div>`;
+      const reasonInput = card.querySelector(".audit-reason");
+      async function submitAudit(decision) {
+        const reason = reasonInput.value.trim() || (decision === "approved" ? "Verified by operator" : "Flagged by operator");
+        try {
+          const res = await fetch("/api/audit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ zone_id: rec.zone_id, rank: rec.rank, decision, reason })
+          });
+          if (res.ok) {
+            statusText.textContent = "Recorded " + decision + " for " + rec.zone_id + ".";
+            reasonInput.value = "";
+            loadAuditLog();
+          }
+        } catch (e) {
+          statusText.textContent = "Audit API unavailable in static file mode.";
+        }
+      }
+      card.querySelector(".btn-approve").addEventListener("click", () => submitAudit("approved"));
+      card.querySelector(".btn-reject").addEventListener("click", () => submitAudit("rejected"));
+      planContainer.appendChild(card);
+    });
+
+    // Field Summary (English + Tamil)
+    const fsBox = document.getElementById("field-summary-box");
+    if (DATA.field_summary) {
+      const fs = DATA.field_summary;
+      fsBox.innerHTML = `
+        <h3>Field Summary (Validated against plan.json: ${fs.numbers_validated ? "PASS" : "FAIL"})</h3>
+        <p><strong>English:</strong> ${fs.english}</p>
+        <p><strong>தமிழ் (Tamil):</strong> ${fs.tamil}</p>`;
+    } else {
+      fsBox.style.display = "none";
+    }
+
+    async function loadAuditLog() {
+      const tbody = document.getElementById("audit-tbody");
+      try {
+        const res = await fetch("/api/audit");
+        if (!res.ok) return;
+        const data = await res.json();
+        tbody.innerHTML = "";
+        (data.entries || []).forEach((e) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${e.timestamp_utc}</td><td>${e.zone_id}</td><td>#${e.rank}</td><td><strong>${e.decision}</strong></td><td>${e.reason}</td><td>${e.reviewer}</td>`;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {}
+    }
+    loadAuditLog();
+
+    // Filterable Detections Table
+    const detTbody = document.getElementById("detections-tbody");
+    const filterCls = document.getElementById("filter-class");
+    const filterSearch = document.getElementById("filter-search");
+    const tableCount = document.getElementById("table-count");
+
+    function renderTable() {
+      const cls = filterCls.value;
+      const q = filterSearch.value.trim().toLowerCase();
+      detTbody.innerHTML = "";
+      let shown = 0;
+      DATA.detections.forEach((d) => {
+        if (cls !== "all" && d.class !== cls) return;
+        if (q && !d.id.toLowerCase().includes(q) && !String(d.track_id).includes(q)) return;
+        shown++;
+        const tr = document.createElement("tr");
+        tr.className = "clickable-row";
+        tr.innerHTML = `<td><strong>${d.id}</strong></td><td>${d.class}</td><td>#${d.track_id}</td><td>${d.confidence}</td><td>${d.lat}</td><td>${d.lon}</td><td>${d.frame}</td><td>${d.timestamp_utc}</td>`;
+        tr.addEventListener("click", () => {
+          switchTab("tab-map");
+          map.setView([d.lat, d.lon], 19);
+          if (detMarkers[d.id]) detMarkers[d.id].openPopup();
+          setReplayFrame(Math.min(d.frame, DATA.uav_frames.length - 1));
+          statusText.textContent = "Located " + d.id + " (" + d.class + ") on map and synced UAV frame " + d.frame + ".";
+        });
+        detTbody.appendChild(tr);
+      });
+      tableCount.textContent = "Showing " + shown + " of " + DATA.detections.length + " detections";
+    }
+    filterCls.addEventListener("change", renderTable);
+    filterSearch.addEventListener("input", renderTable);
+    renderTable();
+
+    // Agent Trace Table
+    const traceTbody = document.getElementById("trace-tbody");
+    DATA.trace.forEach((ev) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${ev.timestamp_utc}</td><td><strong>${ev.agent}</strong></td><td><code>${ev.tool}</code></td><td><code>${ev.model_name}</code></td><td>${ev.duration_ms} ms</td><td>${ev.input_tokens}/${ev.output_tokens}</td><td>${ev.offline_fallback ? "Yes" : "No"}</td><td><code>${JSON.stringify(ev.inputs_summary)}</code></td><td><code>${JSON.stringify(ev.outputs_summary)}</code></td><td>${ev.status}</td>`;
+      traceTbody.appendChild(tr);
+    });
+
+    // Run Sample Mission Button
+    document.getElementById("btn-run-sample").addEventListener("click", async () => {
+      statusText.textContent = "Running end-to-end sample mission pipeline...";
+      try {
+        const res = await fetch("/api/run-sample", { method: "POST" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const info = await res.json();
+        statusText.textContent =
+          "Mission complete: " + info.detections_count + " detections, mean georef error " +
+          info.georef_mean_error_m + " m, top zone " + info.top_zone + ".";
+      } catch (err) {
+        statusText.textContent = "Offline static mode: sample mission results are already preloaded.";
+      }
+    });
+  </script>
+</body>
+</html>

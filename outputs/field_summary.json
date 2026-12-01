@@ -1,0 +1,10 @@
+{
+  "mission_id": "CHENNAI_MICHAUNG_2023",
+  "english": "Mission CHENNAI_MICHAUNG_2023: 9 people, 19 vehicles, and 6 buildings detected. Flood impact: 4 flooded buildings and 4 blocked road segments. Priority #1: Velachery (Ward 177) (Z1), score 64.69, access isolated, nearest facility Velachery Government Hospital, ETA 8.6 min.",
+  "tamil": "திட்டம் CHENNAI_MICHAUNG_2023: 9 நபர்கள், 19 வாகனங்கள், 6 கட்டிடங்கள் கண்டறியப்பட்டன. வெள்ள பாதிப்பு: 4 கட்டிடங்கள் மற்றும் 4 சாலைகள் பாதிக்கப்பட்டுள்ளன. முன்னுரிமை #1: Velachery (Ward 177) (Z1), மதிப்பெண் 64.69, அணுகல் isolated, அருகிலுள்ள மையம் Velachery Government Hospital, ETA 8.6 நிமிடம்.",
+  "numbers_validated": true,
+  "unmatched_numbers": {
+    "english": [],
+    "tamil": []
+  }
+}

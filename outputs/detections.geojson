@@ -1,0 +1,957 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2205309,
+          12.9752347
+        ]
+      },
+      "properties": {
+        "id": "DET_0001",
+        "track_id": 1,
+        "class": "person",
+        "confidence": 0.79,
+        "bbox_px": [
+          617.0,
+          212.0,
+          626.0,
+          220.0
+        ],
+        "lat": 12.9752347,
+        "lon": 80.2205309,
+        "frame": 0,
+        "timestamp_utc": "2023-12-04T07:30:00Z",
+        "source": "uav",
+        "verified_by_gemini": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2204454,
+          12.9754125
+        ]
+      },
+      "properties": {
+        "id": "DET_0088",
+        "track_id": 88,
+        "class": "boat",
+        "confidence": 0.646,
+        "bbox_px": [
+          305.0,
+          69.0,
+          421.0,
+          155.0
+        ],
+        "lat": 12.9754125,
+        "lon": 80.2204454,
+        "frame": 12,
+        "timestamp_utc": "2023-12-04T07:30:00.400000Z",
+        "source": "uav",
+        "verified_by_gemini": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2206952,
+          12.9753421
+        ]
+      },
+      "properties": {
+        "id": "DET_0057",
+        "track_id": 57,
+        "class": "person",
+        "confidence": 0.788,
+        "bbox_px": [
+          554.0,
+          149.0,
+          563.0,
+          158.0
+        ],
+        "lat": 12.9753421,
+        "lon": 80.2206952,
+        "frame": 18,
+        "timestamp_utc": "2023-12-04T07:30:00.600000Z",
+        "source": "uav",
+        "verified_by_gemini": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2214072,
+          12.9752707
+        ]
+      },
+      "properties": {
+        "id": "DET_0119",
+        "track_id": 119,
+        "class": "person",
+        "confidence": 0.788,
+        "bbox_px": [
+          1262.0,
+          171.0,
+          1271.0,
+          180.0
+        ],
+        "lat": 12.9752707,
+        "lon": 80.2214072,
+        "frame": 18,
+        "timestamp_utc": "2023-12-04T07:30:00.600000Z",
+        "source": "uav",
+        "verified_by_gemini": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2214903,
+          12.9752538
+        ]
+      },
+      "properties": {
+        "id": "DET_0137",
+        "track_id": 137,
+        "class": "person",
+        "confidence": 0.786,
+        "bbox_px": [
+          1252.0,
+          168.0,
+          1261.0,
+          177.0
+        ],
+        "lat": 12.9752538,
+        "lon": 80.2214903,
+        "frame": 32,
+        "timestamp_utc": "2023-12-04T07:30:01.066667Z",
+        "source": "uav",
+        "verified_by_gemini": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2205324,
+          12.9751623
+        ]
+      },
+      "properties": {
+        "id": "DET_0033",
+        "track_id": 33,
+        "class": "boat",
+        "confidence": 0.648,
+        "bbox_px": [
+          358.0,
+          313.0,
+          449.0,
+          389.0
+        ],
+        "lat": 12.9751623,
+        "lon": 80.2205324,
+        "frame": 18,
+        "timestamp_utc": "2023-12-04T07:30:00.600000Z",
+        "source": "uav",
+        "verified_by_gemini": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2215036,
+          12.9752512
+        ]
+      },
+      "properties": {
+        "id": "DET_0146",
+        "track_id": 146,
+        "class": "person",
+        "confidence": 0.786,
+        "bbox_px": [
+          1234.0,
+          162.0,
+          1243.0,
+          171.0
+        ],
+        "lat": 12.9752512,
+        "lon": 80.2215036,
+        "frame": 36,
+        "timestamp_utc": "2023-12-04T07:30:01.200000Z",
+        "source": "uav",
+        "verified_by_gemini": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2213694,
+          12.9753602
+        ]
+      },
+      "properties": {
+        "id": "DET_0118",
+        "track_id": 118,
+        "class": "boat",
+        "confidence": 0.647,
+        "bbox_px": [
+          1157.0,
+          42.0,
+          1280.0,
+          139.0
+        ],
+        "lat": 12.9753602,
+        "lon": 80.2213694,
+        "frame": 18,
+        "timestamp_utc": "2023-12-04T07:30:00.600000Z",
+        "source": "uav",
+        "verified_by_gemini": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2214816,
+          12.9752564
+        ]
+      },
+      "properties": {
+        "id": "DET_0159",
+        "track_id": 159,
+        "class": "person",
+        "confidence": 0.786,
+        "bbox_px": [
+          1222.0,
+          160.0,
+          1231.0,
+          169.0
+        ],
+        "lat": 12.9752564,
+        "lon": 80.2214816,
+        "frame": 38,
+        "timestamp_utc": "2023-12-04T07:30:01.266667Z",
+        "source": "uav",
+        "verified_by_gemini": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.221446,
+          12.9751116
+        ]
+      },
+      "properties": {
+        "id": "DET_0163",
+        "track_id": 163,
+        "class": "auto_rickshaw",
+        "confidence": 0.828,
+        "bbox_px": [
+          1197.0,
+          317.0,
+          1224.0,
+          332.0
+        ],
+        "lat": 12.9751116,
+        "lon": 80.221446,
+        "frame": 38,
+        "timestamp_utc": "2023-12-04T07:30:01.266667Z",
+        "source": "uav",
+        "verified_by_gemini": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.221116,
+          12.97538
+        ]
+      },
+      "properties": {
+        "id": "DET_0098",
+        "track_id": 98,
+        "class": "car",
+        "confidence": 0.839,
+        "bbox_px": [
+          958.0,
+          102.0,
+          992.0,
+          120.0
+        ],
+        "lat": 12.97538,
+        "lon": 80.221116,
+        "frame": 16,
+        "timestamp_utc": "2023-12-04T07:30:00.533333Z",
+        "source": "uav",
+        "verified_by_gemini": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2213264,
+          12.9748306
+        ]
+      },
+      "properties": {
+        "id": "DET_0108",
+        "track_id": 108,
+        "class": "car",
+        "confidence": 0.839,
+        "bbox_px": [
+          1152.0,
+          642.0,
+          1184.0,
+          660.0
+        ],
+        "lat": 12.9748306,
+        "lon": 80.2213264,
+        "frame": 30,
+        "timestamp_utc": "2023-12-04T07:30:01Z",
+        "source": "uav",
+        "verified_by_gemini": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2204558,
+          12.9753813
+        ]
+      },
+      "properties": {
+        "id": "DET_0015",
+        "track_id": 15,
+        "class": "building",
+        "confidence": 0.895,
+        "bbox_px": [
+          2.0,
+          131.0,
+          95.0,
+          214.0
+        ],
+        "lat": 12.9753813,
+        "lon": 80.2204558,
+        "frame": 48,
+        "timestamp_utc": "2023-12-04T07:30:01.600000Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2210695,
+          12.9750451
+        ]
+      },
+      "properties": {
+        "id": "DET_0034",
+        "track_id": 34,
+        "class": "boat",
+        "confidence": 0.647,
+        "bbox_px": [
+          811.0,
+          410.0,
+          917.0,
+          491.0
+        ],
+        "lat": 12.9750451,
+        "lon": 80.2210695,
+        "frame": 28,
+        "timestamp_utc": "2023-12-04T07:30:00.933333Z",
+        "source": "uav",
+        "verified_by_gemini": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.220468,
+          12.9754029
+        ]
+      },
+      "properties": {
+        "id": "DET_0128",
+        "track_id": 128,
+        "class": "boat",
+        "confidence": 0.651,
+        "bbox_px": [
+          0.0,
+          130.0,
+          71.0,
+          219.0
+        ],
+        "lat": 12.9754029,
+        "lon": 80.220468,
+        "frame": 50,
+        "timestamp_utc": "2023-12-04T07:30:01.666667Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2206998,
+          12.975361
+        ]
+      },
+      "properties": {
+        "id": "DET_0253",
+        "track_id": 253,
+        "class": "person",
+        "confidence": 0.786,
+        "bbox_px": [
+          272.0,
+          178.0,
+          281.0,
+          187.0
+        ],
+        "lat": 12.975361,
+        "lon": 80.2206998,
+        "frame": 50,
+        "timestamp_utc": "2023-12-04T07:30:01.666667Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2208318,
+          12.975165
+        ]
+      },
+      "properties": {
+        "id": "DET_0075",
+        "track_id": 75,
+        "class": "boat",
+        "confidence": 0.835,
+        "bbox_px": [
+          366.0,
+          370.0,
+          415.0,
+          389.0
+        ],
+        "lat": 12.975165,
+        "lon": 80.2208318,
+        "frame": 52,
+        "timestamp_utc": "2023-12-04T07:30:01.733333Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2204881,
+          12.975056
+        ]
+      },
+      "properties": {
+        "id": "DET_0061",
+        "track_id": 61,
+        "class": "truck",
+        "confidence": 0.857,
+        "bbox_px": [
+          189.0,
+          517.0,
+          252.0,
+          540.0
+        ],
+        "lat": 12.975056,
+        "lon": 80.2204881,
+        "frame": 40,
+        "timestamp_utc": "2023-12-04T07:30:01.333333Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2207179,
+          12.9753835
+        ]
+      },
+      "properties": {
+        "id": "DET_0303",
+        "track_id": 303,
+        "class": "person",
+        "confidence": 0.786,
+        "bbox_px": [
+          215.0,
+          183.0,
+          224.0,
+          192.0
+        ],
+        "lat": 12.9753835,
+        "lon": 80.2207179,
+        "frame": 54,
+        "timestamp_utc": "2023-12-04T07:30:01.800000Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2205503,
+          12.9752018
+        ]
+      },
+      "properties": {
+        "id": "DET_0308",
+        "track_id": 308,
+        "class": "boat",
+        "confidence": 0.647,
+        "bbox_px": [
+          21.0,
+          363.0,
+          121.0,
+          443.0
+        ],
+        "lat": 12.9752018,
+        "lon": 80.2205503,
+        "frame": 54,
+        "timestamp_utc": "2023-12-04T07:30:01.800000Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2206143,
+          12.9754407
+        ]
+      },
+      "properties": {
+        "id": "DET_0099",
+        "track_id": 99,
+        "class": "boat",
+        "confidence": 0.835,
+        "bbox_px": [
+          62.0,
+          135.0,
+          111.0,
+          154.0
+        ],
+        "lat": 12.9754407,
+        "lon": 80.2206143,
+        "frame": 56,
+        "timestamp_utc": "2023-12-04T07:30:01.866667Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2205933,
+          12.975347
+        ]
+      },
+      "properties": {
+        "id": "DET_0316",
+        "track_id": 316,
+        "class": "person",
+        "confidence": 0.786,
+        "bbox_px": [
+          186.0,
+          183.0,
+          195.0,
+          192.0
+        ],
+        "lat": 12.975347,
+        "lon": 80.2205933,
+        "frame": 48,
+        "timestamp_utc": "2023-12-04T07:30:01.600000Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2205508,
+          12.9752022
+        ]
+      },
+      "properties": {
+        "id": "DET_0016",
+        "track_id": 16,
+        "class": "building",
+        "confidence": 0.895,
+        "bbox_px": [
+          24.0,
+          365.0,
+          119.0,
+          440.0
+        ],
+        "lat": 12.9752022,
+        "lon": 80.2205508,
+        "frame": 54,
+        "timestamp_utc": "2023-12-04T07:30:01.800000Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.220695,
+          12.9754589
+        ]
+      },
+      "properties": {
+        "id": "DET_0077",
+        "track_id": 77,
+        "class": "boat",
+        "confidence": 0.646,
+        "bbox_px": [
+          80.0,
+          49.0,
+          187.0,
+          149.0
+        ],
+        "lat": 12.9754589,
+        "lon": 80.220695,
+        "frame": 58,
+        "timestamp_utc": "2023-12-04T07:30:01.933333Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2215655,
+          12.9747952
+        ]
+      },
+      "properties": {
+        "id": "DET_0342",
+        "track_id": 342,
+        "class": "bus",
+        "confidence": 0.868,
+        "bbox_px": [
+          1165.0,
+          692.0,
+          1244.0,
+          717.0
+        ],
+        "lat": 12.9747952,
+        "lon": 80.2215655,
+        "frame": 54,
+        "timestamp_utc": "2023-12-04T07:30:01.800000Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2210492,
+          12.9750381
+        ]
+      },
+      "properties": {
+        "id": "DET_0017",
+        "track_id": 17,
+        "class": "building",
+        "confidence": 0.895,
+        "bbox_px": [
+          156.0,
+          398.0,
+          259.0,
+          481.0
+        ],
+        "lat": 12.9750381,
+        "lon": 80.2210492,
+        "frame": 88,
+        "timestamp_utc": "2023-12-04T07:30:02.933333Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2206634,
+          12.975441
+        ]
+      },
+      "properties": {
+        "id": "DET_0018",
+        "track_id": 18,
+        "class": "building",
+        "confidence": 0.896,
+        "bbox_px": [
+          2.0,
+          51.0,
+          122.0,
+          146.0
+        ],
+        "lat": 12.975441,
+        "lon": 80.2206634,
+        "frame": 62,
+        "timestamp_utc": "2023-12-04T07:30:02.066667Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2213874,
+          12.9753684
+        ]
+      },
+      "properties": {
+        "id": "DET_0109",
+        "track_id": 109,
+        "class": "building",
+        "confidence": 0.896,
+        "bbox_px": [
+          509.0,
+          48.0,
+          632.0,
+          141.0
+        ],
+        "lat": 12.9753684,
+        "lon": 80.2213874,
+        "frame": 88,
+        "timestamp_utc": "2023-12-04T07:30:02.933333Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2215523,
+          12.9752145
+        ]
+      },
+      "properties": {
+        "id": "DET_0307",
+        "track_id": 307,
+        "class": "boat",
+        "confidence": 0.648,
+        "bbox_px": [
+          1211.0,
+          169.0,
+          1280.0,
+          257.0
+        ],
+        "lat": 12.9752145,
+        "lon": 80.2215523,
+        "frame": 46,
+        "timestamp_utc": "2023-12-04T07:30:01.533333Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2215697,
+          12.9751902
+        ]
+      },
+      "properties": {
+        "id": "DET_0309",
+        "track_id": 309,
+        "class": "building",
+        "confidence": 0.895,
+        "bbox_px": [
+          708.0,
+          233.0,
+          811.0,
+          316.0
+        ],
+        "lat": 12.9751902,
+        "lon": 80.2215697,
+        "frame": 88,
+        "timestamp_utc": "2023-12-04T07:30:02.933333Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2213879,
+          12.9753689
+        ]
+      },
+      "properties": {
+        "id": "DET_0326",
+        "track_id": 326,
+        "class": "boat",
+        "confidence": 0.645,
+        "bbox_px": [
+          507.0,
+          45.0,
+          635.0,
+          143.0
+        ],
+        "lat": 12.9753689,
+        "lon": 80.2213879,
+        "frame": 88,
+        "timestamp_utc": "2023-12-04T07:30:02.933333Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.221055,
+          12.9750411
+        ]
+      },
+      "properties": {
+        "id": "DET_0391",
+        "track_id": 391,
+        "class": "boat",
+        "confidence": 0.646,
+        "bbox_px": [
+          175.0,
+          421.0,
+          283.0,
+          509.0
+        ],
+        "lat": 12.9750411,
+        "lon": 80.221055,
+        "frame": 84,
+        "timestamp_utc": "2023-12-04T07:30:02.800000Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2208004,
+          12.9751497
+        ]
+      },
+      "properties": {
+        "id": "DET_0458",
+        "track_id": 458,
+        "class": "boat",
+        "confidence": 0.835,
+        "bbox_px": [
+          11.0,
+          370.0,
+          60.0,
+          389.0
+        ],
+        "lat": 12.9751497,
+        "lon": 80.2208004,
+        "frame": 76,
+        "timestamp_utc": "2023-12-04T07:30:02.533333Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2211183,
+          12.975398
+        ]
+      },
+      "properties": {
+        "id": "DET_0466",
+        "track_id": 466,
+        "class": "car",
+        "confidence": 0.837,
+        "bbox_px": [
+          374.0,
+          124.0,
+          412.0,
+          143.0
+        ],
+        "lat": 12.975398,
+        "lon": 80.2211183,
+        "frame": 72,
+        "timestamp_utc": "2023-12-04T07:30:02.400000Z",
+        "source": "uav",
+        "verified_by_gemini": null
+      }
+    }
+  ]
+}

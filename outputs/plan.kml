@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document>
+  <name>CHENNAI_MICHAUNG_2023</name>
+  <Placemark>
+    <name>#1 Velachery (Ward 177) (64.69)</name>
+    <description>Velachery (Ward 177) (Z1) scored 64.7/100 with 5 detected people, 100% flood coverage (severity 3/4), and isolated road access from Velachery Government Hospital (evidence: DET_0001, DET_0088, DET_0057, DET_0033, DET_0015).</description>
+    <Point><coordinates>80.2205852,12.9753164,0</coordinates></Point>
+  </Placemark>
+  <Placemark>
+    <name>#2 Pallikaranai Marsh Edge (Ward 189) (30.39)</name>
+    <description>Pallikaranai Marsh Edge (Ward 189) (Z2) scored 30.4/100 with 4 detected people, 22% flood coverage (severity 2/4), and accessible road access from Velachery Government Hospital (evidence: DET_0119, DET_0137, DET_0146, DET_0118, DET_0159).</description>
+    <Point><coordinates>80.2214608,12.9752712,0</coordinates></Point>
+  </Placemark>
+  <Placemark>
+    <name>Route to Pallikaranai Marsh Edge (Ward 189)</name>
+    <LineString><coordinates>80.2214148,12.9743221,0 80.2214148,12.9747288,0 80.2214148,12.975226,0</coordinates></LineString>
+  </Placemark>
+  <Placemark>
+    <name>#3 Adyar Canal Bank (Ward 174) (13.15)</name>
+    <description>Adyar Canal Bank (Ward 174) (Z3) scored 13.2/100 with 0 detected people, 5% flood coverage (severity 1/4), and accessible road access from Adyar Corporation Relief Centre (evidence: SAR_FLOOD_MASK).</description>
+    <Point><coordinates>80.2206774,12.9745932,0</coordinates></Point>
+  </Placemark>
+  <Placemark>
+    <name>Route to Adyar Canal Bank (Ward 174)</name>
+    <LineString><coordinates>80.221,12.9743221,0 80.221,12.9747288,0</coordinates></LineString>
+  </Placemark>
+  <Placemark>
+    <name>#4 Saidapet Corridor (Ward 140) (5.1)</name>
+    <description>Saidapet Corridor (Ward 140) (Z4) scored 5.1/100 with 0 detected people, 0% flood coverage (severity 0/4), and accessible road access from Velachery Government Hospital (evidence: DET_0108, DET_0342).</description>
+    <Point><coordinates>80.2215069,12.9746384,0</coordinates></Point>
+  </Placemark>
+  <Placemark>
+    <name>Route to Saidapet Corridor (Ward 140)</name>
+    <LineString><coordinates>80.2214148,12.9743221,0 80.2214148,12.9747288,0</coordinates></LineString>
+  </Placemark>
+</Document>
+</kml>

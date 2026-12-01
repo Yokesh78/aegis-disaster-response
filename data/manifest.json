@@ -1,0 +1,14 @@
+{
+  "mission_id": "CHENNAI_MICHAUNG_2023",
+  "data_provenance": "Synthetic physically-projected Chennai Michaung 2023 UAV mission + simulated Sentinel-1 SAR + OSM-compatible GIS graph",
+  "disclaimer": "Telemetry includes simulated GNSS (\u00b11.2m) and attitude (\u00b10.35deg) noise; all coordinates are WGS84.",
+  "files": {
+    "uav_video": "sample/uav_mission.mp4",
+    "telemetry": "sample/telemetry.csv",
+    "intrinsics": "sample/camera_intrinsics.json",
+    "landmarks": "sample/landmarks.json",
+    "sat_pre_sar": "sample/sat_pre_sar.npy",
+    "sat_post_sar": "sample/sat_post_sar.npy",
+    "gis_context": "sample/gis_context.json"
+  }
+}

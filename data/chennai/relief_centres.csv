@@ -1,0 +1,4 @@
+id,name,type,ward,lat,lon,capacity,source
+# Placeholder: add real Greater Chennai Corporation (GCC) relief centres here.
+# Example row (uncomment and replace with verified coordinates):
+# RC_001,Velachery Corporation School Relief Centre,shelter,W177,12.9785,80.2205,400,gcc_manual

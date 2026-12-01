@@ -1,0 +1,36 @@
+region: "Chennai (Cyclone Michaung 2023)"
+crs: "EPSG:32644"
+bbox:
+  min_lon: 80.1400
+  min_lat: 12.9000
+  max_lon: 80.3100
+  max_lat: 13.1500
+origin:
+  lat: 12.9750
+  lon: 80.2210
+rivers:
+  - "Adyar River"
+  - "Cooum River"
+  - "Kosasthalaiyar River"
+drainage_features:
+  - "Buckingham Canal"
+  - "Pallikaranai Marsh"
+wards:
+  - id: "W177"
+    name: "Velachery"
+    split: "train"
+  - id: "W189"
+    name: "Pallikaranai"
+    split: "train"
+  - id: "W174"
+    name: "Adyar"
+    split: "held_out"
+  - id: "W140"
+    name: "Saidapet"
+    split: "held_out"
+  - id: "W172"
+    name: "Kotturpuram"
+    split: "train"
+  - id: "W001"
+    name: "Ennore"
+    split: "held_out"

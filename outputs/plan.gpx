@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="AEGIS-Geo" xmlns="http://www.topografix.com/GPX/1/1">
+  <wpt lat="12.9753164" lon="80.2205852">
+    <name>#1 Velachery (Ward 177)</name>
+    <desc>Velachery (Ward 177) (Z1) scored 64.7/100 with 5 detected people, 100% flood coverage (severity 3/4), and isolated road access from Velachery Government Hospital (evidence: DET_0001, DET_0088, DET_0057, DET_0033, DET_0015).</desc>
+  </wpt>
+  <wpt lat="12.9752712" lon="80.2214608">
+    <name>#2 Pallikaranai Marsh Edge (Ward 189)</name>
+    <desc>Pallikaranai Marsh Edge (Ward 189) (Z2) scored 30.4/100 with 4 detected people, 22% flood coverage (severity 2/4), and accessible road access from Velachery Government Hospital (evidence: DET_0119, DET_0137, DET_0146, DET_0118, DET_0159).</desc>
+  </wpt>
+  <wpt lat="12.9745932" lon="80.2206774">
+    <name>#3 Adyar Canal Bank (Ward 174)</name>
+    <desc>Adyar Canal Bank (Ward 174) (Z3) scored 13.2/100 with 0 detected people, 5% flood coverage (severity 1/4), and accessible road access from Adyar Corporation Relief Centre (evidence: SAR_FLOOD_MASK).</desc>
+  </wpt>
+  <wpt lat="12.9746384" lon="80.2215069">
+    <name>#4 Saidapet Corridor (Ward 140)</name>
+    <desc>Saidapet Corridor (Ward 140) (Z4) scored 5.1/100 with 0 detected people, 0% flood coverage (severity 0/4), and accessible road access from Velachery Government Hospital (evidence: DET_0108, DET_0342).</desc>
+  </wpt>
+  <rte>
+    <name>Route to Pallikaranai Marsh Edge (Ward 189)</name>
+    <rtept lat="12.9743221" lon="80.2214148"></rtept>
+    <rtept lat="12.9747288" lon="80.2214148"></rtept>
+    <rtept lat="12.975226" lon="80.2214148"></rtept>
+  </rte>
+  <rte>
+    <name>Route to Adyar Canal Bank (Ward 174)</name>
+    <rtept lat="12.9743221" lon="80.221"></rtept>
+    <rtept lat="12.9747288" lon="80.221"></rtept>
+  </rte>
+  <rte>
+    <name>Route to Saidapet Corridor (Ward 140)</name>
+    <rtept lat="12.9743221" lon="80.2214148"></rtept>
+    <rtept lat="12.9747288" lon="80.2214148"></rtept>
+  </rte>
+</gpx>
