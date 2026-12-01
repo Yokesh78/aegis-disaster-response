@@ -20,7 +20,9 @@ class TrackState:
     best_frame: int = 0
     best_bbox_px: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
     best_confidence: float = 0.0
-    history: list[tuple[int, tuple[float, float, float, float], float]] = field(default_factory=list)
+    history: list[tuple[int, tuple[float, float, float, float], float]] = field(
+        default_factory=list
+    )
 
 
 @dataclass(frozen=True)
@@ -68,7 +70,9 @@ class ByteTracker:
                 self._update_track(best_t, det, frame_idx)
                 matched_track_ids.add(best_t.track_id)
                 outputs.append(
-                    TrackedObject(best_t.track_id, det.class_name, det.confidence, det.bbox_px, frame_idx)
+                    TrackedObject(
+                        best_t.track_id, det.class_name, det.confidence, det.bbox_px, frame_idx
+                    )
                 )
             else:
                 unmatched_high.append(det)
@@ -80,7 +84,9 @@ class ByteTracker:
                 self._update_track(best_t, det, frame_idx)
                 matched_track_ids.add(best_t.track_id)
                 outputs.append(
-                    TrackedObject(best_t.track_id, det.class_name, det.confidence, det.bbox_px, frame_idx)
+                    TrackedObject(
+                        best_t.track_id, det.class_name, det.confidence, det.bbox_px, frame_idx
+                    )
                 )
 
         # Initialize new tracks for unmatched high-confidence detections
@@ -99,7 +105,9 @@ class ByteTracker:
                 history=[(frame_idx, det.bbox_px, det.confidence)],
             )
             self.active_tracks.append(t)
-            outputs.append(TrackedObject(tid, det.class_name, det.confidence, det.bbox_px, frame_idx))
+            outputs.append(
+                TrackedObject(tid, det.class_name, det.confidence, det.bbox_px, frame_idx)
+            )
 
         # Retire stale tracks
         still_active: list[TrackState] = []
@@ -113,9 +121,7 @@ class ByteTracker:
         self.active_tracks = still_active
         return outputs
 
-    def _find_best_track(
-        self, det: RawDetection, matched_ids: set[int]
-    ) -> TrackState | None:
+    def _find_best_track(self, det: RawDetection, matched_ids: set[int]) -> TrackState | None:
         best_score = self.iou_thresh
         best_track: TrackState | None = None
         for t in self.active_tracks:

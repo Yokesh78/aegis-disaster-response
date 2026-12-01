@@ -72,7 +72,9 @@ def _allocate_zone_resources(
             alloc["rescue_boats"] = boats
             remaining["rescue_boats"] -= boats
             actions.append(f"Deploy {boats} swift-water rescue boat(s) for waterborne evacuation")
-        if remaining["airlift_sorties"] > 0 and (assessment.severity >= 3 or alloc["rescue_boats"] == 0):
+        if remaining["airlift_sorties"] > 0 and (
+            assessment.severity >= 3 or alloc["rescue_boats"] == 0
+        ):
             alloc["airlift_sorties"] = 1
             remaining["airlift_sorties"] -= 1
             actions.append("Dispatch 1 helicopter airlift sortie for isolated casualty extraction")
@@ -93,7 +95,9 @@ def _allocate_zone_resources(
             alloc["road_crews"] = 1
             remaining["road_crews"] -= 1
             actions.append("Deploy 1 road-clearance crew to reopen partially flooded corridor")
-        if (assessment.critical_facilities_count > 0 or assessment.people_detected >= 2) and remaining["medical_units"] > 0:
+        if (
+            assessment.critical_facilities_count > 0 or assessment.people_detected >= 2
+        ) and remaining["medical_units"] > 0:
             alloc["medical_units"] = 1
             remaining["medical_units"] -= 1
             actions.append("Dispatch 1 mobile medical & triage unit via passable route")
@@ -199,9 +203,7 @@ def compute_weight_sensitivity(
     perturbation: float = 0.20,
 ) -> dict[str, Any]:
     """Perturb each weight by +/-20%, renormalize, and report whether zone ranking changes."""
-    baseline = [
-        r.zone_id for r in rank_zones(assessments, routes_by_zone, base_weights)
-    ]
+    baseline = [r.zone_id for r in rank_zones(assessments, routes_by_zone, base_weights)]
     weight_fields = (
         "people_detected",
         "vulnerability_facilities",
@@ -215,10 +217,7 @@ def compute_weight_sensitivity(
 
     for wf in weight_fields:
         for sign, label in ((1.0 + perturbation, "+20%"), (1.0 - perturbation, "-20%")):
-            raw = {
-                f: getattr(base_weights, f) * (sign if f == wf else 1.0)
-                for f in weight_fields
-            }
+            raw = {f: getattr(base_weights, f) * (sign if f == wf else 1.0) for f in weight_fields}
             total_w = sum(raw.values())
             norm_w = replace(
                 base_weights,

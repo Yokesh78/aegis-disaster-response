@@ -147,6 +147,30 @@ def test_position_adapter_and_android_gnss_importer(tmp_path: Path) -> None:
     assert lms[0].gnss_constellation == "GPS+GLONASS"
     assert lms[0].source == "android_gnss_log"
 
+    fixes = load_position_fixes("uav_telemetry", csv_file)
+    assert fixes["available"] is True
+    assert fixes["count"] == 1
+
+    from data.chennai.osm_overpass import fetch_chennai_facilities_overpass
+
+    cache_f = tmp_path / "osm_cache.json"
+    cache_f.write_text(
+        '{"source": "osm_overpass_cache", "facilities": [{"id": "OSM_1", "name": "Adyar Hosp", "type": "hospital", "lat": 12.97, "lon": 80.22}]}',
+        encoding="utf-8",
+    )
+    rel_csv = tmp_path / "relief.csv"
+    rel_csv.write_text(
+        "id,name,type,ward,lat,lon,capacity,source\nRC1,Velachery School,shelter,W177,12.975,80.221,300,gcc\n",
+        encoding="utf-8",
+    )
+    osm_out = fetch_chennai_facilities_overpass(
+        {"min_lat": 12.9, "max_lat": 13.15, "min_lon": 80.14, "max_lon": 80.31},
+        cache_f,
+        relief_csv_path=rel_csv,
+    )
+    assert osm_out["overpass_count"] == 1
+    assert osm_out["custom_relief_centres_count"] == 1
+
 
 def test_real_sar_tile_iou_and_edge_bench(tmp_path: Path) -> None:
     import json
@@ -175,13 +199,19 @@ def test_real_sar_tile_iou_and_edge_bench(tmp_path: Path) -> None:
 
     cfg = get_config()
     sample = cfg.data_dir / "sample"
-    bench = run_single_benchmark(sample / "uav_mission.mp4", threads=2, include_tracking_and_georef=False, max_frames=5)
+    bench = run_single_benchmark(
+        sample / "uav_mission.mp4", threads=2, include_tracking_and_georef=False, max_frames=5
+    )
     assert bench["fps"] > 0
 
     from run_pipeline import load_telemetry
 
     intr = CameraIntrinsics.model_validate_json((sample / "camera_intrinsics.json").read_text())
     telems, _ = load_telemetry(sample / "telemetry.csv")
-    lms = [LandmarkPoint.model_validate(x) for x in json.loads((sample / "landmarks.json").read_text())]
-    deg = run_degradation_suite(sample / "uav_mission.mp4", sample / "gt_annotations.json", intr, telems, lms)
+    lms = [
+        LandmarkPoint.model_validate(x) for x in json.loads((sample / "landmarks.json").read_text())
+    ]
+    deg = run_degradation_suite(
+        sample / "uav_mission.mp4", sample / "gt_annotations.json", intr, telems, lms
+    )
     assert len(deg) == 5

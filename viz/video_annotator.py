@@ -12,14 +12,14 @@ from schemas import UAVTelemetry
 
 # Color-blind-safe Okabe-Ito BGR colors
 _CLASS_BGR = {
-    "person": (0, 94, 213),         # Vermilion
+    "person": (0, 94, 213),  # Vermilion
     "two_wheeler": (220, 180, 30),  # Cyan
-    "auto_rickshaw": (0, 215, 255), # Yellow
-    "car": (0, 159, 230),           # Amber
-    "bus": (200, 60, 180),          # Purple
-    "truck": (60, 185, 60),         # Green
-    "boat": (245, 245, 245),        # White
-    "building": (178, 114, 0),      # Sky Blue
+    "auto_rickshaw": (0, 215, 255),  # Yellow
+    "car": (0, 159, 230),  # Amber
+    "bus": (200, 60, 180),  # Purple
+    "truck": (60, 185, 60),  # Green
+    "boat": (245, 245, 245),  # White
+    "building": (178, 114, 0),  # Sky Blue
 }
 
 

@@ -101,7 +101,11 @@ def run_clay_h3_analysis(
     """Run Clay v1.5 H3-FAISS embeddings, look-alike prior, SAR agreement, clusters, and held-out ablation."""
     dim = clay_cfg.embedding_dim
     index = _VectorIndex(dim)
-    s2_source = "real" if (real_s2_pre and real_s2_pre.exists() and real_s2_post and real_s2_post.exists()) else "simulated"
+    s2_source = (
+        "real"
+        if (real_s2_pre and real_s2_pre.exists() and real_s2_post and real_s2_post.exists())
+        else "simulated"
+    )
 
     rng = np.random.default_rng(2023)
     h3_records: list[dict[str, Any]] = []
@@ -152,8 +156,16 @@ def run_clay_h3_analysis(
         zid = r["zone_id"]
         h_susc = hand_per_zone.get(zid, {}).get("hand_susceptibility", 0.5)
         comb = 0.5 * r["flood_fraction"] + 0.3 * h_susc + 0.2 * lookalike_prior.get(zid, 0.5)
-        tier = "high_vulnerability" if comb >= 0.55 else "moderate_vulnerability" if comb >= 0.30 else "low_vulnerability"
-        clusters.append({"zone_id": zid, "h3_cell": r["h3_cell"], "cluster": tier, "score": round(comb, 3)})
+        tier = (
+            "high_vulnerability"
+            if comb >= 0.55
+            else "moderate_vulnerability"
+            if comb >= 0.30
+            else "low_vulnerability"
+        )
+        clusters.append(
+            {"zone_id": zid, "h3_cell": r["h3_cell"], "cluster": tier, "score": round(comb, 3)}
+        )
 
     # Held-out ward split ablation (with vs without Clay/HAND prior)
     held_out_names = {w["name"] for w in wards if w.get("split") == "held_out"}

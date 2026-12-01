@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import csv
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from schemas import PositionSource, UAVTelemetry
 
@@ -48,7 +48,9 @@ def load_position_fixes(
         for row in csv.DictReader(fh):
             if any(str(v).startswith("#") for v in row.values() if v):
                 continue
-            const = normalize_constellation(row.get("gnss_constellation") or row.get("constellation", "GPS"))
+            const = normalize_constellation(
+                row.get("gnss_constellation") or row.get("constellation", "GPS")
+            )
             fixes.append(
                 {
                     "frame": int(row.get("frame", 0)),
@@ -56,7 +58,9 @@ def load_position_fixes(
                     "lat": float(row["lat"]),
                     "lon": float(row["lon"]),
                     "hdop": float(row["hdop"]) if row.get("hdop") else None,
-                    "fix_accuracy_m": float(row["fix_accuracy_m"]) if row.get("fix_accuracy_m") else None,
+                    "fix_accuracy_m": float(row["fix_accuracy_m"])
+                    if row.get("fix_accuracy_m")
+                    else None,
                     "gnss_constellation": const,
                     "source": provider,
                 }
@@ -73,7 +77,11 @@ def telemetry_with_constellation(row: dict[str, str]) -> UAVTelemetry:
     """Parse a UAV telemetry CSV row while enforcing strict NavIC labeling."""
     const = normalize_constellation(row.get("gnss_constellation", "GPS"))
     src_raw = row.get("source", "uav_telemetry")
-    src: PositionSource = src_raw if src_raw in ("uav_telemetry", "android_gnss_log", "navic_api") else "uav_telemetry"  # type: ignore[assignment]
+    src: PositionSource = (
+        cast(PositionSource, src_raw)
+        if src_raw in ("uav_telemetry", "android_gnss_log", "navic_api")
+        else "uav_telemetry"
+    )
     return UAVTelemetry(
         frame=int(row["frame"]),
         timestamp_utc=row["timestamp_utc"],

@@ -29,6 +29,7 @@ def get_rss_mb() -> float:
         usage = float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)  # type: ignore[attr-defined]
         return round(usage / 1024.0, 2)
     except ImportError:
+
         class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
             _fields_ = [
                 ("cb", wintypes.DWORD),

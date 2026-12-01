@@ -1,6 +1,6 @@
 {
   "mission_id": "CHENNAI_MICHAUNG_2023",
-  "generated_utc": "2026-12-01T06:56:01.233610Z",
+  "generated_utc": "2026-12-01T07:31:29.042795Z",
   "model_used": "gemini-3.8-flash",
   "offline_fallback_used": true,
   "summary": "Assessed 4 zones across 34 tracked UAV detections. Top priority: Velachery (Ward 177) (64.7/100).",

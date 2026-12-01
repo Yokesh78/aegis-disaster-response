@@ -57,7 +57,9 @@ def run_monte_carlo_sweep(
             gnss_n = float(rng.normal(0.0, reg.gnss_sigma_m))
             noisy_t = base_telem.model_copy(
                 update={
-                    "rel_alt_m": max(5.0, base_telem.rel_alt_m + float(rng.normal(0.0, reg.alt_sigma_m))),
+                    "rel_alt_m": max(
+                        5.0, base_telem.rel_alt_m + float(rng.normal(0.0, reg.alt_sigma_m))
+                    ),
                     "yaw_deg": base_telem.yaw_deg + float(rng.normal(0.0, reg.att_sigma_deg)),
                     "pitch_deg": base_telem.pitch_deg + float(rng.normal(0.0, reg.att_sigma_deg)),
                     "roll_deg": base_telem.roll_deg + float(rng.normal(0.0, reg.att_sigma_deg)),
@@ -131,7 +133,9 @@ def _render_mc_plot(regimes: list[dict[str, Any]], plot_path: Path) -> None:
     y10 = y_px(10.0)
     for x in range(left, right, 14):
         cv2.line(img, (x, y10), (min(right, x + 8), y10), (0, 94, 213), 2)
-    cv2.putText(img, "10m Target", (right - 90, y10 - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (0, 94, 213), 1)
+    cv2.putText(
+        img, "10m Target", (right - 90, y10 - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (0, 94, 213), 1
+    )
 
     # Bars: Mean (blue #0072B2) & P90 (amber #E69F00)
     slot_w = (right - left) // max(1, len(regimes))
@@ -142,9 +146,33 @@ def _render_mc_plot(regimes: list[dict[str, Any]], plot_path: Path) -> None:
         yp = y_px(r["p90_m"])
         cv2.rectangle(img, (cx - bw - 3, ym), (cx - 3, bottom), (178, 114, 0), -1)
         cv2.rectangle(img, (cx + 3, yp), (cx + bw + 3, bottom), (0, 159, 230), -1)
-        cv2.putText(img, f"{r['mean_m']:.1f}", (cx - bw - 2, ym - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (15, 23, 42), 1)
-        cv2.putText(img, f"{r['p90_m']:.1f}", (cx + 4, yp - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (15, 23, 42), 1)
-        cv2.putText(img, r["regime"], (cx - 30, bottom + 20), cv2.FONT_HERSHEY_SIMPLEX, 0.46, (15, 23, 42), 1)
+        cv2.putText(
+            img,
+            f"{r['mean_m']:.1f}",
+            (cx - bw - 2, ym - 5),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.38,
+            (15, 23, 42),
+            1,
+        )
+        cv2.putText(
+            img,
+            f"{r['p90_m']:.1f}",
+            (cx + 4, yp - 5),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.38,
+            (15, 23, 42),
+            1,
+        )
+        cv2.putText(
+            img,
+            r["regime"],
+            (cx - 30, bottom + 20),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.46,
+            (15, 23, 42),
+            1,
+        )
 
     cv2.putText(
         img,
@@ -157,8 +185,12 @@ def _render_mc_plot(regimes: list[dict[str, Any]], plot_path: Path) -> None:
     )
     # Legend
     cv2.rectangle(img, (left, h - 22), (left + 12, h - 10), (178, 114, 0), -1)
-    cv2.putText(img, "Mean Error (m)", (left + 18, h - 11), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (15, 23, 42), 1)
+    cv2.putText(
+        img, "Mean Error (m)", (left + 18, h - 11), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (15, 23, 42), 1
+    )
     cv2.rectangle(img, (left + 150, h - 22), (left + 162, h - 10), (0, 159, 230), -1)
-    cv2.putText(img, "P90 Error (m)", (left + 168, h - 11), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (15, 23, 42), 1)
+    cv2.putText(
+        img, "P90 Error (m)", (left + 168, h - 11), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (15, 23, 42), 1
+    )
 
     cv2.imwrite(str(plot_path), img)

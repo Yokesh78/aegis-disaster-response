@@ -33,7 +33,11 @@ def _extract_plan_numbers(plan: ResponsePlan) -> set[str]:
                 _walk(item)
 
     _walk(raw)
-    for text_id in [plan.mission_id] + [r.zone_name for r in plan.recommendations] + [r.zone_id for r in plan.recommendations]:
+    for text_id in (
+        [plan.mission_id]
+        + [r.zone_name for r in plan.recommendations]
+        + [r.zone_id for r in plan.recommendations]
+    ):
         for tok in _NUM_RE.findall(text_id):
             found.add(tok)
     return found
@@ -93,9 +97,7 @@ def generate_field_summaries(plan: ResponsePlan, out_path: Path | None = None) -
     return payload
 
 
-def export_plan_kml(
-    plan: ResponsePlan, zones: list[dict[str, Any]], out_path: Path
-) -> Path:
+def export_plan_kml(plan: ResponsePlan, zones: list[dict[str, Any]], out_path: Path) -> Path:
     """Export ranked zones and response routes to OGC KML."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     zone_lookup = {z["zone_id"]: z for z in zones}
@@ -132,9 +134,7 @@ def export_plan_kml(
     return out_path
 
 
-def export_plan_gpx(
-    plan: ResponsePlan, zones: list[dict[str, Any]], out_path: Path
-) -> Path:
+def export_plan_gpx(plan: ResponsePlan, zones: list[dict[str, Any]], out_path: Path) -> Path:
     """Export ranked zones and response routes to GPX 1.1."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     zone_lookup = {z["zone_id"]: z for z in zones}
@@ -152,14 +152,10 @@ def export_plan_gpx(
             )
         if rec.route_coords and len(rec.route_coords) >= 2:
             pts = "\n".join(
-                f'    <rtept lat="{lat}" lon="{lon}"></rtept>'
-                for lat, lon in rec.route_coords
+                f'    <rtept lat="{lat}" lon="{lon}"></rtept>' for lat, lon in rec.route_coords
             )
             rtes.append(
-                f"  <rte>\n"
-                f"    <name>Route to {escape(rec.zone_name)}</name>\n"
-                f"{pts}\n"
-                f"  </rte>"
+                f"  <rte>\n    <name>Route to {escape(rec.zone_name)}</name>\n{pts}\n  </rte>"
             )
 
     gpx = (

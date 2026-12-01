@@ -31,7 +31,9 @@ def test_input_validation_and_traversal_blocked() -> None:
     client = TestClient(app)
     bad_file = client.get("/outputs/..%2F.env")
     assert bad_file.status_code == 404
-    bad_audit = client.post("/api/audit", json={"zone_id": "Z1", "decision": "invalid", "reason": "x"})
+    bad_audit = client.post(
+        "/api/audit", json={"zone_id": "Z1", "decision": "invalid", "reason": "x"}
+    )
     assert bad_audit.status_code == 400
 
 

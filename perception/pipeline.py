@@ -46,7 +46,7 @@ def run_onboard_perception(
         if not ok:
             break
         if frame_idx % frame_stride == 0:
-            is_keyframe = (frame_idx % keyframe_stride == 0)
+            is_keyframe = frame_idx % keyframe_stride == 0
             raw_dets = detector.detect_frame(frame, tiled=is_keyframe)
             tracked = tracker.update(frame_idx, raw_dets)
             frame_tracked[frame_idx] = tracked

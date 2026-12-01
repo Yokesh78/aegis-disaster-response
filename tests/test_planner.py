@@ -37,14 +37,27 @@ def test_priority_ranking_prefers_high_people_and_flood() -> None:
         evidence_ids=["DET_0009"],
     )
     routes = {
-        "Z1": {"accessibility_status": "isolated", "nearest_facility": "Hospital", "route_distance_m": None, "route_coords": []},
-        "Z2": {"accessibility_status": "accessible", "nearest_facility": "Hospital", "route_distance_m": 120.0, "route_coords": []},
+        "Z1": {
+            "accessibility_status": "isolated",
+            "nearest_facility": "Hospital",
+            "route_distance_m": None,
+            "route_coords": [],
+        },
+        "Z2": {
+            "accessibility_status": "accessible",
+            "nearest_facility": "Hospital",
+            "route_distance_m": 120.0,
+            "route_coords": [],
+        },
     }
     recs = rank_zones([z2, z1], routes, weights)
     assert recs[0].zone_id == "Z1"
     assert recs[0].rank == 1
     assert recs[0].why_ranked_above_next is not None
-    assert recs[0].allocated_resources["rescue_boats"] > 0 or recs[0].allocated_resources["airlift_sorties"] > 0
+    assert (
+        recs[0].allocated_resources["rescue_boats"] > 0
+        or recs[0].allocated_resources["airlift_sorties"] > 0
+    )
     assert recs[0].eta_minutes is not None
     assert recs[1].zone_id == "Z2"
 

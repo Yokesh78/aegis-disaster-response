@@ -72,9 +72,7 @@ class Georeferencer:
         ray = np.array([xn, yn, 1.0], dtype=np.float64)
         return ray / np.linalg.norm(ray)
 
-    def cam_to_enu_matrix(
-        self, telemetry: UAVTelemetry, use_attitude: bool = True
-    ) -> np.ndarray:
+    def cam_to_enu_matrix(self, telemetry: UAVTelemetry, use_attitude: bool = True) -> np.ndarray:
         """Compute 3x3 rotation matrix from camera frame to local ENU frame."""
         if use_attitude:
             g_pitch = math.radians(telemetry.gimbal_pitch_deg)

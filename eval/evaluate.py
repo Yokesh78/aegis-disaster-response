@@ -33,9 +33,7 @@ def evaluate_detection_and_tracking(video_path: Path, gt_path: Path) -> dict[str
     tracker = ByteTracker()
     cap = cv2.VideoCapture(str(video_path))
 
-    stats: dict[str, dict[str, int]] = {
-        cls: {"tp": 0, "fp": 0, "fn": 0} for cls in _ALL_CLASSES
-    }
+    stats: dict[str, dict[str, int]] = {cls: {"tp": 0, "fp": 0, "fn": 0} for cls in _ALL_CLASSES}
     gt_last_track: dict[str, int] = {}
     id_switches = 0
     matched_gt_objects: set[str] = set()
@@ -160,7 +158,9 @@ def _build_provenance_table(
         },
         {
             "input": "DEM & HAND Layer",
-            "source": "data/real/dem.npy" if dem_source == "real" else "damage/hand_dem.py (simulated Chennai marsh DEM)",
+            "source": "data/real/dem.npy"
+            if dem_source == "real"
+            else "damage/hand_dem.py (simulated Chennai marsh DEM)",
             "data_type": dem_source,
             "licence": "MIT (simulated) / SRTM or CartoDEM (real)",
             "known_limits": "Simulated coastal slope unless real DEM supplied in data/real/dem.npy.",
@@ -181,7 +181,9 @@ def _build_provenance_table(
         },
         {
             "input": "Reference Landmarks",
-            "source": "data/chennai/android_gnss_landmarks.csv" if independent_landmarks else "data/sample/landmarks.json (N=15)",
+            "source": "data/chennai/android_gnss_landmarks.csv"
+            if independent_landmarks
+            else "data/sample/landmarks.json (N=15)",
             "data_type": "real" if independent_landmarks else "synthetic",
             "licence": "MIT",
             "known_limits": "Independent Android GNSS fixes if supplied; otherwise derived from simulator ground truth.",
@@ -203,7 +205,9 @@ def run_evaluation() -> dict[str, Any]:
     )
     georef = Georeferencer(intrinsics)
     telemetries, telem_by_frame = load_telemetry(sample_dir / "telemetry.csv")
-    android_lms = import_android_gnss_landmarks(cfg.data_dir / "chennai" / "android_gnss_landmarks.csv")
+    android_lms = import_android_gnss_landmarks(
+        cfg.data_dir / "chennai" / "android_gnss_landmarks.csv"
+    )
     independent_landmarks = len(android_lms) > 0
     landmarks = (
         android_lms
@@ -213,7 +217,11 @@ def run_evaluation() -> dict[str, Any]:
             for item in json.loads((sample_dir / "landmarks.json").read_text(encoding="utf-8"))
         ]
     )
-    print("[2/5] Running georeferencing & 1000-trial Monte Carlo sweep...", file=sys.stderr, flush=True)
+    print(
+        "[2/5] Running georeferencing & 1000-trial Monte Carlo sweep...",
+        file=sys.stderr,
+        flush=True,
+    )
     georef_metrics = evaluate_landmarks(georef, landmarks, telem_by_frame)
     mc_sweep = run_monte_carlo_sweep(
         georef,
@@ -227,8 +235,8 @@ def run_evaluation() -> dict[str, Any]:
     post_sar = np.load(sample_dir / "sat_post_sar.npy")
     est_flood, _ = extract_sar_flood_polygon(pre_sar, post_sar, gis_context["sar_bounds"])
     true_flood = Polygon(gis_context["true_flood_polygon_wgs84"]).buffer(0)
-    synthetic_flood_iou = (
-        est_flood.intersection(true_flood).area / max(1e-12, est_flood.union(true_flood).area)
+    synthetic_flood_iou = est_flood.intersection(true_flood).area / max(
+        1e-12, est_flood.union(true_flood).area
     )
     real_sar_eval = evaluate_real_sar_tile(cfg.data_dir / "real")
 
@@ -236,9 +244,17 @@ def run_evaluation() -> dict[str, Any]:
     det_track = evaluate_detection_and_tracking(
         sample_dir / "uav_mission.mp4", sample_dir / "gt_annotations.json"
     )
-    print("[4/5] Running constrained CPU edge benchmarks (4-thr & 2-thr)...", file=sys.stderr, flush=True)
+    print(
+        "[4/5] Running constrained CPU edge benchmarks (4-thr & 2-thr)...",
+        file=sys.stderr,
+        flush=True,
+    )
     edge_benchmarks = run_edge_suite(sample_dir / "uav_mission.mp4", intrinsics, telem_by_frame)
-    print("[5/5] Running degradation suite (blur, low-light, GNSS, offline)...", file=sys.stderr, flush=True)
+    print(
+        "[5/5] Running degradation suite (blur, low-light, GNSS, offline)...",
+        file=sys.stderr,
+        flush=True,
+    )
     degradation_tests = run_degradation_suite(
         sample_dir / "uav_mission.mp4",
         sample_dir / "gt_annotations.json",
@@ -247,9 +263,13 @@ def run_evaluation() -> dict[str, Any]:
         landmarks,
     )
 
-    chennai_cfg = load_chennai_config(cfg.chennai_config_path) if cfg.chennai_config_path.exists() else {}
+    chennai_cfg = (
+        load_chennai_config(cfg.chennai_config_path) if cfg.chennai_config_path.exists() else {}
+    )
     osm_res = fetch_chennai_facilities_overpass(
-        chennai_cfg.get("bbox", {"min_lat": 12.9, "max_lat": 13.15, "min_lon": 80.14, "max_lon": 80.31}),
+        chennai_cfg.get(
+            "bbox", {"min_lat": 12.9, "max_lat": 13.15, "min_lon": 80.14, "max_lon": 80.31}
+        ),
         cfg.data_dir / "chennai" / "osm_facilities_cache.json",
         relief_csv_path=cfg.data_dir / "chennai" / "relief_centres.csv",
     )

@@ -31,6 +31,7 @@ from schemas import (
     DetectionsGeoJSON,
     GeoJSONFeature,
     ResponsePlan,
+    ResponseRecommendation,
     ToolTraceEvent,
     ZoneDamageAssessment,
 )
@@ -72,6 +73,7 @@ class MissionOrchestrator:
         offline_fallback: bool = True,
         status: str = "ok",
     ) -> None:
+        """Append a structured tool-call event to the in-memory trace log."""
         self.trace_events.append(
             ToolTraceEvent(
                 timestamp_utc=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
@@ -88,63 +90,30 @@ class MissionOrchestrator:
             )
         )
 
-    def run_post_mission(
+    def _verify_keyframe_clusters(
         self,
         records: list[DetectionRecord],
-        pre_sar_path: Path,
-        post_sar_path: Path,
-        sat_pre_img: Path,
-        sat_post_img: Path,
-        gis_context: dict[str, Any],
         output_dir: Path,
-        video_path: Path | None = None,
-        frame_width: int = 1280,
-        frame_height: int = 720,
+        video_path: Path | None,
+        frame_width: int,
+        frame_height: int,
     ) -> dict[str, Any]:
-        """Execute post-mission agent pipeline and write plan.json, plan.md, trace.jsonl, KML, GPX."""
-        output_dir.mkdir(parents=True, exist_ok=True)
-        self.trace_events = []
-
-        # 1. PerceptionAgent: batched keyframe-cluster spatial verification (0-1000 normalized -> px)
+        """Batch low-confidence detections by keyframe cluster and verify via Gemini."""
         t0 = time.perf_counter()
         low_conf = [r for r in records if r.confidence <= 0.85]
         clusters: dict[int, list[DetectionRecord]] = {}
         for rec in low_conf:
-            ckey = (rec.frame // 10) * 10
-            clusters.setdefault(ckey, []).append(rec)
+            clusters.setdefault((rec.frame // 10) * 10, []).append(rec)
 
-        verified_count = 0
-        checked_count = 0
-        cluster_in_tok = 0
-        cluster_out_tok = 0
-        cluster_fallback = True
+        verified_count, checked_count = 0, 0
+        in_tok, out_tok, used_fallback = 0, 0, True
         cache_dir = self.cfg.gemini.cache_dir
         cache_dir.mkdir(parents=True, exist_ok=True)
-
         cap = cv2.VideoCapture(str(video_path)) if (video_path and video_path.exists()) else None
-        for ckey, crecs in list(clusters.items())[:4]:
-            kf_img_path: list[Path] = []
-            if cap is not None:
-                cap.set(cv2.CAP_PROP_POS_FRAMES, ckey)
-                ok_f, frame_bgr = cap.read()
-                if ok_f:
-                    tmp_kf = cache_dir / f"kf_{ckey}.jpg"
-                    cv2.imwrite(str(tmp_kf), frame_bgr)
-                    kf_img_path = [tmp_kf]
 
-            fb_boxes = [
-                _SpatialBox(
-                    id=r.id,
-                    box_2d=[
-                        int(round(1000.0 * r.bbox_px[1] / frame_height)),
-                        int(round(1000.0 * r.bbox_px[0] / frame_width)),
-                        int(round(1000.0 * r.bbox_px[3] / frame_height)),
-                        int(round(1000.0 * r.bbox_px[2] / frame_width)),
-                    ],
-                )
-                for r in crecs
-            ]
-            fallback_cluster = _ClusterVerificationReply(boxes=fb_boxes)
+        for ckey, crecs in list(clusters.items())[:4]:
+            kf_img_path = self._extract_keyframe(cap, ckey, cache_dir)
+            fallback_cluster = self._build_cluster_fallback(crecs, frame_width, frame_height)
             summary_reqs = [
                 {"id": r.id, "class": r.class_name, "conf": r.confidence} for r in crecs
             ]
@@ -158,68 +127,38 @@ class MissionOrchestrator:
                 image_paths=kf_img_path,
                 fallback_obj=fallback_cluster,
             )
-            cluster_in_tok += self.gemini.last_input_tokens
-            cluster_out_tok += self.gemini.last_output_tokens
+            in_tok += self.gemini.last_input_tokens
+            out_tok += self.gemini.last_output_tokens
             if src != "offline_fallback":
-                cluster_fallback = False
+                used_fallback = False
 
             box_by_id = {b.id: b.box_2d for b in reply.boxes}
             for r in crecs:
                 checked_count += 1
                 nb = box_by_id.get(r.id)
-                if nb is not None:
-                    px_box = (
-                        nb[1] * frame_width / 1000.0,
-                        nb[0] * frame_height / 1000.0,
-                        nb[3] * frame_width / 1000.0,
-                        nb[2] * frame_height / 1000.0,
-                    )
-                    agreed = _iou((r.bbox_px[0], r.bbox_px[1], r.bbox_px[2], r.bbox_px[3]), px_box) >= 0.35
-                    r.verified_by_gemini = agreed
-                    if agreed:
-                        verified_count += 1
-                else:
+                if nb is None:
                     r.verified_by_gemini = False
+                    continue
+                px_box = (
+                    nb[1] * frame_width / 1000.0,
+                    nb[0] * frame_height / 1000.0,
+                    nb[3] * frame_width / 1000.0,
+                    nb[2] * frame_height / 1000.0,
+                )
+                agreed = (
+                    _iou((r.bbox_px[0], r.bbox_px[1], r.bbox_px[2], r.bbox_px[3]), px_box) >= 0.35
+                )
+                r.verified_by_gemini = agreed
+                if agreed:
+                    verified_count += 1
 
         if cap is not None:
             cap.release()
-
         if checked_count > 0:
-            fc = DetectionsGeoJSON(
-                features=[
-                    GeoJSONFeature(
-                        geometry={"type": "Point", "coordinates": [r.lon, r.lat]},
-                        properties=r.model_dump(by_alias=True),
-                    )
-                    for r in records
-                ]
-            )
-            (output_dir / "detections.geojson").write_text(
-                fc.model_dump_json(indent=2), encoding="utf-8"
-            )
-            with (output_dir / "detections.csv").open("w", newline="", encoding="utf-8") as fh:
-                fieldnames = [
-                    "id",
-                    "track_id",
-                    "class",
-                    "confidence",
-                    "bbox_px",
-                    "lat",
-                    "lon",
-                    "frame",
-                    "timestamp_utc",
-                    "source",
-                    "verified_by_gemini",
-                ]
-                cw = csv.DictWriter(fh, fieldnames=fieldnames)
-                cw.writeheader()
-                for r in records:
-                    row = r.model_dump(by_alias=True)
-                    row["bbox_px"] = json.dumps(row["bbox_px"])
-                    cw.writerow(row)
+            self._rewrite_detection_exports(records, output_dir)
 
         agreement_rate = round(verified_count / max(1, checked_count), 3) if checked_count else None
-        gemini_verification = {
+        summary = {
             "clusters_queried": min(4, len(clusters)),
             "records_checked": checked_count,
             "agreed": verified_count,
@@ -230,28 +169,105 @@ class MissionOrchestrator:
             tool="verify_keyframe_clusters",
             model_name=self.cfg.gemini.spatial_model,
             inputs_summary={"total_records": len(records), "clusters": min(4, len(clusters))},
-            outputs_summary=gemini_verification,
+            outputs_summary=summary,
             duration_ms=(time.perf_counter() - t0) * 1000.0,
-            input_tokens=cluster_in_tok,
-            output_tokens=cluster_out_tok,
-            offline_fallback=cluster_fallback,
-            status="fallback" if cluster_fallback else "ok",
+            input_tokens=in_tok,
+            output_tokens=out_tok,
+            offline_fallback=used_fallback,
+            status="fallback" if used_fallback else "ok",
         )
+        return summary
 
-        # 2. GeospatialAgent: SAR flood extent + GIS impact + routing
+    @staticmethod
+    def _extract_keyframe(
+        cap: cv2.VideoCapture | None, frame_idx: int, cache_dir: Path
+    ) -> list[Path]:
+        if cap is None:
+            return []
+        cap.set(cv2.CAP_PROP_POS_FRAMES, frame_idx)
+        ok_f, frame_bgr = cap.read()
+        if not ok_f:
+            return []
+        tmp_kf = cache_dir / f"kf_{frame_idx}.jpg"
+        cv2.imwrite(str(tmp_kf), frame_bgr)
+        return [tmp_kf]
+
+    @staticmethod
+    def _build_cluster_fallback(
+        crecs: list[DetectionRecord], frame_width: int, frame_height: int
+    ) -> _ClusterVerificationReply:
+        fb_boxes = [
+            _SpatialBox(
+                id=r.id,
+                box_2d=[
+                    int(round(1000.0 * r.bbox_px[1] / frame_height)),
+                    int(round(1000.0 * r.bbox_px[0] / frame_width)),
+                    int(round(1000.0 * r.bbox_px[3] / frame_height)),
+                    int(round(1000.0 * r.bbox_px[2] / frame_width)),
+                ],
+            )
+            for r in crecs
+        ]
+        return _ClusterVerificationReply(boxes=fb_boxes)
+
+    @staticmethod
+    def _rewrite_detection_exports(records: list[DetectionRecord], output_dir: Path) -> None:
+        fc = DetectionsGeoJSON(
+            features=[
+                GeoJSONFeature(
+                    geometry={"type": "Point", "coordinates": [r.lon, r.lat]},
+                    properties=r.model_dump(by_alias=True),
+                )
+                for r in records
+            ]
+        )
+        (output_dir / "detections.geojson").write_text(
+            fc.model_dump_json(indent=2), encoding="utf-8"
+        )
+        fieldnames = [
+            "id",
+            "track_id",
+            "class",
+            "confidence",
+            "bbox_px",
+            "lat",
+            "lon",
+            "frame",
+            "timestamp_utc",
+            "source",
+            "verified_by_gemini",
+        ]
+        with (output_dir / "detections.csv").open("w", newline="", encoding="utf-8") as fh:
+            cw = csv.DictWriter(fh, fieldnames=fieldnames)
+            cw.writeheader()
+            for r in records:
+                row = r.model_dump(by_alias=True)
+                row["bbox_px"] = json.dumps(row["bbox_px"])
+                cw.writerow(row)
+
+    def _run_geospatial_stage(
+        self,
+        records: list[DetectionRecord],
+        pre_sar_path: Path,
+        post_sar_path: Path,
+        gis_context: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Extract SAR flood extent, GIS impact, flood-avoiding routes, HAND DEM, and Clay embeddings."""
         t0 = time.perf_counter()
         pre_sar = np.load(pre_sar_path)
         post_sar = np.load(post_sar_path)
-        flood_poly, flood_mask = extract_sar_flood_polygon(pre_sar, post_sar, gis_context["sar_bounds"])
+        flood_poly, flood_mask = extract_sar_flood_polygon(
+            pre_sar, post_sar, gis_context["sar_bounds"]
+        )
         det_dicts = [r.model_dump(by_alias=True) for r in records]
         impact = intersect_flood_with_gis(flood_poly, gis_context, det_dicts)
 
-        routes_by_zone: dict[str, dict[str, Any]] = {}
-        for z in gis_context.get("zones", []):
-            routes_by_zone[z["zone_id"]] = route_avoiding_flood(
+        routes_by_zone = {
+            z["zone_id"]: route_avoiding_flood(
                 gis_context, impact["passable_edges"], z["lat"], z["lon"]
             )
-
+            for z in gis_context.get("zones", [])
+        }
         hand_res = evaluate_zone_hand(
             gis_context.get("zones", []),
             gis_context["sar_bounds"],
@@ -289,16 +305,32 @@ class MissionOrchestrator:
             offline_fallback=False,
             status="ok",
         )
+        return {
+            "flood_polygon": flood_poly,
+            "flood_mask": flood_mask,
+            "impact": impact,
+            "routes_by_zone": routes_by_zone,
+            "hand_dem": hand_res,
+            "embedding_analysis": clay_res,
+        }
 
-        # 3. DamageAgent: multimodal pre/post assessment per zone
+    def _assess_zone_damage(
+        self,
+        impact: dict[str, Any],
+        hand_res: dict[str, Any],
+        sat_pre_img: Path,
+        sat_post_img: Path,
+    ) -> list[ZoneDamageAssessment]:
+        """Run multimodal DamageAgent per zone while pinning deterministic GIS counts."""
         t0 = time.perf_counter()
         assessments: list[ZoneDamageAssessment] = []
-        any_live = False
-        dmg_in_tok = 0
-        dmg_out_tok = 0
+        any_live, in_tok, out_tok = False, 0, 0
+
         for zid, st in impact["zone_stats"].items():
             ff = st["flood_fraction"]
-            sev = 4 if ff >= 0.65 else 3 if ff >= 0.40 else 2 if ff >= 0.15 else 1 if ff > 0.02 else 0
+            sev = (
+                4 if ff >= 0.65 else 3 if ff >= 0.40 else 2 if ff >= 0.15 else 1 if ff > 0.02 else 0
+            )
             z_hand = hand_res["per_zone"].get(zid, {})
             fallback_assess = ZoneDamageAssessment(
                 zone_id=zid,
@@ -332,8 +364,8 @@ class MissionOrchestrator:
                 image_paths=[sat_pre_img, sat_post_img],
                 fallback_obj=fallback_assess,
             )
-            dmg_in_tok += self.gemini.last_input_tokens
-            dmg_out_tok += self.gemini.last_output_tokens
+            in_tok += self.gemini.last_input_tokens
+            out_tok += self.gemini.last_output_tokens
             if src == "gemini_live":
                 any_live = True
             assess.assessed_by = src
@@ -346,6 +378,7 @@ class MissionOrchestrator:
             assess.hand_susceptibility = float(z_hand.get("hand_susceptibility", 0.0))
             assess.evidence_ids = st["evidence_ids"]
             assessments.append(assess)
+
         self._log_trace(
             agent="DamageAgent",
             tool="assess_zone_damage",
@@ -353,21 +386,27 @@ class MissionOrchestrator:
             inputs_summary={"zones_assessed": len(assessments)},
             outputs_summary={"max_severity": max((a.severity for a in assessments), default=0)},
             duration_ms=(time.perf_counter() - t0) * 1000.0,
-            input_tokens=dmg_in_tok,
-            output_tokens=dmg_out_tok,
+            input_tokens=in_tok,
+            output_tokens=out_tok,
             offline_fallback=not any_live,
             status="ok" if any_live else "fallback",
         )
+        return assessments
 
-        # 4. ResponsePlanner: deterministic priority scoring + Gemini explanation
+    def _plan_and_explain(
+        self,
+        assessments: list[ZoneDamageAssessment],
+        routes_by_zone: dict[str, dict[str, Any]],
+        records: list[DetectionRecord],
+    ) -> tuple[list[ResponseRecommendation], dict[str, Any]]:
+        """Compute deterministic priority ranking, responder rationales, and weight sensitivity."""
         t0 = time.perf_counter()
         prelim_recs = rank_zones(
             assessments, routes_by_zone, self.cfg.weights, resources_cfg=self.cfg.resources
         )
         rationales: dict[str, str] = {}
-        plan_in_tok = 0
-        plan_out_tok = 0
-        plan_live = False
+        in_tok, out_tok, plan_live = 0, 0, False
+
         for prec in prelim_recs:
             fb = _RationaleReply(rationale=prec.rationale)
             rep, r_src = self.gemini.generate_structured(
@@ -380,8 +419,8 @@ class MissionOrchestrator:
                 model_name=self.cfg.gemini.orchestrator_model,
                 fallback_obj=fb,
             )
-            plan_in_tok += self.gemini.last_input_tokens
-            plan_out_tok += self.gemini.last_output_tokens
+            in_tok += self.gemini.last_input_tokens
+            out_tok += self.gemini.last_output_tokens
             if r_src == "gemini_live":
                 plan_live = True
             rationales[prec.zone_id] = rep.rationale
@@ -410,14 +449,24 @@ class MissionOrchestrator:
             inputs_summary={"zones": len(assessments)},
             outputs_summary={"top_zone": final_recs[0].zone_id if final_recs else None},
             duration_ms=(time.perf_counter() - t0) * 1000.0,
-            input_tokens=plan_in_tok,
-            output_tokens=plan_out_tok,
+            input_tokens=in_tok,
+            output_tokens=out_tok,
             offline_fallback=not plan_live,
             status="ok" if plan_live else "fallback",
         )
+        return final_recs, sensitivity
 
-        # 5. ReporterAgent: write plan.json, plan.md, field_summary.json, plan.kml, plan.gpx, trace.jsonl
+    def _write_reporter_outputs(
+        self,
+        records: list[DetectionRecord],
+        final_recs: list[ResponseRecommendation],
+        impact: dict[str, Any],
+        gis_context: dict[str, Any],
+        output_dir: Path,
+    ) -> tuple[ResponsePlan, dict[str, Any]]:
+        """Assemble plan.json, plan.md, field_summary.json, KML/GPX, and trace.jsonl."""
         t0 = time.perf_counter()
+        vehicle_classes = ("two_wheeler", "auto_rickshaw", "car", "bus", "truck", "boat")
         plan = ResponsePlan(
             mission_id=str(gis_context.get("mission_id", "MISSION_SAMPLE")),
             generated_utc=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
@@ -430,11 +479,7 @@ class MissionOrchestrator:
                 else "No zones assessed."
             ),
             total_people_detected=sum(1 for r in records if r.class_name == "person"),
-            total_vehicles_detected=sum(
-                1
-                for r in records
-                if r.class_name in ("two_wheeler", "auto_rickshaw", "car", "bus", "truck", "boat")
-            ),
+            total_vehicles_detected=sum(1 for r in records if r.class_name in vehicle_classes),
             total_buildings_detected=sum(1 for r in records if r.class_name == "building"),
             flooded_buildings_total=len(impact["flooded_building_ids"]),
             blocked_road_segments_total=len(impact["blocked_edges"]),
@@ -461,21 +506,51 @@ class MissionOrchestrator:
             offline_fallback=False,
             status="ok",
         )
-
-        trace_path = output_dir / "trace.jsonl"
-        with trace_path.open("w", encoding="utf-8") as fh:
+        with (output_dir / "trace.jsonl").open("w", encoding="utf-8") as fh:
             for ev in self.trace_events:
                 fh.write(ev.model_dump_json() + "\n")
+        return plan, field_summary
+
+    def run_post_mission(
+        self,
+        records: list[DetectionRecord],
+        pre_sar_path: Path,
+        post_sar_path: Path,
+        sat_pre_img: Path,
+        sat_post_img: Path,
+        gis_context: dict[str, Any],
+        output_dir: Path,
+        video_path: Path | None = None,
+        frame_width: int = 1280,
+        frame_height: int = 720,
+    ) -> dict[str, Any]:
+        """Execute post-mission agent pipeline and write all deliverables."""
+        output_dir.mkdir(parents=True, exist_ok=True)
+        self.trace_events = []
+
+        gemini_verif = self._verify_keyframe_clusters(
+            records, output_dir, video_path, frame_width, frame_height
+        )
+        geo_out = self._run_geospatial_stage(records, pre_sar_path, post_sar_path, gis_context)
+        assessments = self._assess_zone_damage(
+            geo_out["impact"], geo_out["hand_dem"], sat_pre_img, sat_post_img
+        )
+        final_recs, sensitivity = self._plan_and_explain(
+            assessments, geo_out["routes_by_zone"], records
+        )
+        plan, field_summary = self._write_reporter_outputs(
+            records, final_recs, geo_out["impact"], gis_context, output_dir
+        )
 
         return {
             "plan": plan,
-            "flood_polygon": flood_poly,
-            "flood_mask": flood_mask,
-            "impact": impact,
+            "flood_polygon": geo_out["flood_polygon"],
+            "flood_mask": geo_out["flood_mask"],
+            "impact": geo_out["impact"],
             "sensitivity": sensitivity,
-            "hand_dem": hand_res,
-            "embedding_analysis": clay_res,
-            "gemini_verification": gemini_verification,
+            "hand_dem": geo_out["hand_dem"],
+            "embedding_analysis": geo_out["embedding_analysis"],
+            "gemini_verification": gemini_verif,
             "field_summary": field_summary,
             "gemini_stats": self.gemini.stats(),
         }
@@ -502,7 +577,7 @@ class MissionOrchestrator:
                     + (" [Needs Human Review]" if rec.needs_human_review else ""),
                     f"- **Accessibility:** `{rec.accessibility_status}` | **Nearest Facility:** {rec.nearest_facility}"
                     + (f" ({rec.route_distance_m:.0f} m)" if rec.route_distance_m else ""),
-                    f"- **Score Breakdown:** People `{bd.people_score}`, Vulnerability `{bd.vulnerability_score}`, Flood `{bd.flood_score}`, Inaccessibility `{bd.inaccessibility_score}`",
+                    f"- **Score Breakdown:** People `{bd.people_score}`, Vulnerability `{bd.vulnerability_score}`, Flood `{bd.flood_score}`, Inaccessibility `{bd.inaccessibility_score}`, HAND `{bd.hand_score}`",
                     f"- **Evidence IDs:** {', '.join(rec.evidence_ids) if rec.evidence_ids else 'SAR_FLOOD_MASK'}",
                     f"- **ETA:** {rec.eta_minutes} min ({rec.eta_assumptions})",
                     f"- **Resources:** {', '.join(rec.resource_deployment)}",

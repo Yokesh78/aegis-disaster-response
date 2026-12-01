@@ -175,11 +175,22 @@ def generate_sample_mission(output_dir: Path, seed: int = 42) -> dict[str, Any]:
 
     # People (16 people: concentrated in Z1 and Z2)
     people_coords = [
-        ("P01", -48, 38), ("P02", -44, 41), ("P03", -40, 34), ("P04", -52, 28),
-        ("P05", -36, 32), ("P06", -46, 25), ("P07", -32, 40),
-        ("P08", 46, 32), ("P09", 52, 28), ("P10", 48, 22), ("P11", 56, 36),
-        ("P12", -34, -40), ("P13", -30, -46), ("P14", -40, -48),
-        ("P15", 52, -38), ("P16", 10, 12),
+        ("P01", -48, 38),
+        ("P02", -44, 41),
+        ("P03", -40, 34),
+        ("P04", -52, 28),
+        ("P05", -36, 32),
+        ("P06", -46, 25),
+        ("P07", -32, 40),
+        ("P08", 46, 32),
+        ("P09", 52, 28),
+        ("P10", 48, 22),
+        ("P11", 56, 36),
+        ("P12", -34, -40),
+        ("P13", -30, -46),
+        ("P14", -40, -48),
+        ("P15", 52, -38),
+        ("P16", 10, 12),
     ]
     for pid, e, n in people_coords:
         lat, lon = _local_enu_to_wgs84(e, n, origin_lat, origin_lon)
@@ -276,7 +287,9 @@ def generate_sample_mission(output_dir: Path, seed: int = 42) -> dict[str, Any]:
         # Render synthetic aerial frame using TRUE telemetry
         frame_img = np.full((intrinsics.height, intrinsics.width, 3), (62, 82, 58), dtype=np.uint8)
         # Subtle terrain texture
-        noise = rng.integers(-6, 7, size=(intrinsics.height // 4, intrinsics.width // 4, 3), dtype=np.int16)
+        noise = rng.integers(
+            -6, 7, size=(intrinsics.height // 4, intrinsics.width // 4, 3), dtype=np.int16
+        )
         noise_up = cv2.resize(noise.astype(np.float32), (intrinsics.width, intrinsics.height))
         frame_img = np.clip(frame_img.astype(np.float32) + noise_up, 0, 255).astype(np.uint8)
 
@@ -320,7 +333,10 @@ def generate_sample_mission(output_dir: Path, seed: int = 42) -> dict[str, Any]:
             hw = max(6, int(0.5 * obj.width_m * px_per_m))
             hh = max(6, int(0.5 * obj.length_m * px_per_m))
             x1, y1 = max(0, int(cu - hw)), max(0, int(cv_ - hh))
-            x2, y2 = min(intrinsics.width - 1, int(cu + hw)), min(intrinsics.height - 1, int(cv_ + hh))
+            x2, y2 = (
+                min(intrinsics.width - 1, int(cu + hw)),
+                min(intrinsics.height - 1, int(cv_ + hh)),
+            )
             if x2 - x1 < 4 or y2 - y1 < 4:
                 continue
 
@@ -496,7 +512,9 @@ def generate_sample_mission(output_dir: Path, seed: int = 42) -> dict[str, Any]:
             if o.class_name == "building"
         ],
     }
-    (sample_dir / "gis_context.json").write_text(json.dumps(gis_context, indent=2), encoding="utf-8")
+    (sample_dir / "gis_context.json").write_text(
+        json.dumps(gis_context, indent=2), encoding="utf-8"
+    )
 
     manifest = {
         "mission_id": "CHENNAI_MICHAUNG_2023",

@@ -51,7 +51,9 @@ class UAVTelemetry(BaseModel):
     )
     gimbal_yaw_deg: float = Field(0.0, description="Gimbal yaw offset in degrees")
     gimbal_roll_deg: float = Field(0.0, description="Gimbal roll in degrees")
-    gnss_constellation: str = Field("GPS", description="GNSS constellation (never NavIC unless logged)")
+    gnss_constellation: str = Field(
+        "GPS", description="GNSS constellation (never NavIC unless logged)"
+    )
     hdop: float | None = Field(None, ge=0.0)
     fix_accuracy_m: float | None = Field(None, ge=0.0)
     source: PositionSource = "uav_telemetry"
@@ -134,7 +136,9 @@ class ZoneDamageAssessment(BaseModel):
 
     zone_id: str
     zone_name: str
-    severity: int = Field(..., ge=0, le=4, description="0=None, 1=Minor, 2=Moderate, 3=Major, 4=Catastrophic")
+    severity: int = Field(
+        ..., ge=0, le=4, description="0=None, 1=Minor, 2=Moderate, 3=Major, 4=Catastrophic"
+    )
     flood_fraction: float = Field(..., ge=0.0, le=1.0)
     flooded_buildings: int = Field(..., ge=0)
     blocked_roads: int = Field(..., ge=0)

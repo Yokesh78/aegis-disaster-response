@@ -121,7 +121,12 @@ class AerialDetector:
         dets.extend(
             self._extract_contours(
                 cv2.bitwise_or(mask_p1, mask_p2),
-                "person", min_area=45, max_area=600, base_conf=0.84, ox=offset_x, oy=offset_y,
+                "person",
+                min_area=45,
+                max_area=600,
+                base_conf=0.84,
+                ox=offset_x,
+                oy=offset_y,
             )
         )
 
@@ -129,7 +134,12 @@ class AerialDetector:
         dets.extend(
             self._extract_contours(
                 cv2.inRange(hsv, np.array([88, 120, 110]), np.array([105, 255, 255])),
-                "two_wheeler", min_area=80, max_area=550, base_conf=0.82, ox=offset_x, oy=offset_y,
+                "two_wheeler",
+                min_area=80,
+                max_area=550,
+                base_conf=0.82,
+                ox=offset_x,
+                oy=offset_y,
             )
         )
 
@@ -137,7 +147,12 @@ class AerialDetector:
         dets.extend(
             self._extract_contours(
                 cv2.inRange(hsv, np.array([22, 120, 120]), np.array([34, 255, 255])),
-                "auto_rickshaw", min_area=180, max_area=950, base_conf=0.85, ox=offset_x, oy=offset_y,
+                "auto_rickshaw",
+                min_area=180,
+                max_area=950,
+                base_conf=0.85,
+                ox=offset_x,
+                oy=offset_y,
             )
         )
 
@@ -145,7 +160,12 @@ class AerialDetector:
         dets.extend(
             self._extract_contours(
                 cv2.inRange(hsv, np.array([14, 130, 130]), np.array([21, 255, 255])),
-                "car", min_area=320, max_area=1400, base_conf=0.86, ox=offset_x, oy=offset_y,
+                "car",
+                min_area=320,
+                max_area=1400,
+                base_conf=0.86,
+                ox=offset_x,
+                oy=offset_y,
             )
         )
 
@@ -153,7 +173,12 @@ class AerialDetector:
         dets.extend(
             self._extract_contours(
                 cv2.inRange(hsv, np.array([130, 100, 110]), np.array([158, 255, 255])),
-                "bus", min_area=850, max_area=3500, base_conf=0.88, ox=offset_x, oy=offset_y,
+                "bus",
+                min_area=850,
+                max_area=3500,
+                base_conf=0.88,
+                ox=offset_x,
+                oy=offset_y,
             )
         )
 
@@ -161,7 +186,12 @@ class AerialDetector:
         dets.extend(
             self._extract_contours(
                 cv2.inRange(hsv, np.array([45, 110, 100]), np.array([78, 255, 255])),
-                "truck", min_area=800, max_area=3200, base_conf=0.87, ox=offset_x, oy=offset_y,
+                "truck",
+                min_area=800,
+                max_area=3200,
+                base_conf=0.87,
+                ox=offset_x,
+                oy=offset_y,
             )
         )
 
@@ -169,7 +199,12 @@ class AerialDetector:
         dets.extend(
             self._extract_contours(
                 cv2.inRange(hsv, np.array([0, 0, 210]), np.array([180, 45, 255])),
-                "boat", min_area=240, max_area=2200, base_conf=0.85, ox=offset_x, oy=offset_y,
+                "boat",
+                min_area=240,
+                max_area=2200,
+                base_conf=0.85,
+                ox=offset_x,
+                oy=offset_y,
             )
         )
 
@@ -177,7 +212,12 @@ class AerialDetector:
         dets.extend(
             self._extract_contours(
                 cv2.inRange(hsv, np.array([4, 55, 115]), np.array([18, 190, 235])),
-                "building", min_area=3000, max_area=45000, base_conf=0.90, ox=offset_x, oy=offset_y,
+                "building",
+                min_area=3000,
+                max_area=45000,
+                base_conf=0.90,
+                ox=offset_x,
+                oy=offset_y,
             )
         )
 

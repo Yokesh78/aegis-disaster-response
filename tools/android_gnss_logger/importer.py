@@ -32,7 +32,9 @@ def import_android_gnss_landmarks(csv_path: Path) -> list[LandmarkPoint]:
                     true_lon=float(row["lon"]),
                     gnss_constellation=constellation,
                     hdop=float(row["hdop"]) if row.get("hdop") else None,
-                    fix_accuracy_m=float(row["fix_accuracy_m"]) if row.get("fix_accuracy_m") else None,
+                    fix_accuracy_m=float(row["fix_accuracy_m"])
+                    if row.get("fix_accuracy_m")
+                    else None,
                     source="android_gnss_log",
                 )
             )

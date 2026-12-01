@@ -24,9 +24,7 @@ class PriorityWeights:
 class ClayConfig:
     """Config-selectable geospatial foundation embedding model (Clay v1.5)."""
 
-    model_name: str = field(
-        default_factory=lambda: os.getenv("AEGIS_EMBEDDING_MODEL", "clay-v1.5")
-    )
+    model_name: str = field(default_factory=lambda: os.getenv("AEGIS_EMBEDDING_MODEL", "clay-v1.5"))
     h3_resolution: int = 9
     embedding_dim: int = 64
 
@@ -63,7 +61,9 @@ class GeminiConfig:
         default_factory=lambda: os.getenv("AEGIS_OFFLINE_FALLBACK", "true").lower() == "true"
     )
     cache_dir: Path = field(
-        default_factory=lambda: Path(os.getenv("AEGIS_CACHE_DIR", str(BASE_DIR / ".cache" / "gemini")))
+        default_factory=lambda: Path(
+            os.getenv("AEGIS_CACHE_DIR", str(BASE_DIR / ".cache" / "gemini"))
+        )
     )
     temperature: float = 0.1
     max_output_tokens: int = 1024
