@@ -1,7 +1,7 @@
 # Disaster Response Plan — CHENNAI_MICHAUNG_2023
 
-- **Generated:** 2026-12-01T05:58:09.697266Z
-- **Model:** `gemini-3.8-flash` (Offline fallback: `False`)
+- **Generated:** 2026-12-01T06:56:01.233610Z
+- **Model:** `gemini-3.8-flash` (Offline fallback: `True`)
 - **Summary:** Assessed 4 zones across 34 tracked UAV detections. Top priority: Velachery (Ward 177) (64.7/100).
 - **Detections:** 9 people, 19 vehicles, 6 buildings
 - **Flood Impact:** 4 flooded buildings, 4 blocked road segments
@@ -26,7 +26,7 @@
 - **Rationale:** Pallikaranai Marsh Edge (Ward 189) (Z2) scored 30.4/100 with 4 detected people, 22% flood coverage (severity 2/4), and accessible road access from Velachery Government Hospital (evidence: DET_0119, DET_0137, DET_0146, DET_0118, DET_0159).
 - **Comparative Ranking:** Ranked +17.2 pts above Adyar Canal Bank (Ward 174) (Z3) due to higher combined people count (4 vs 0) and flood impact (22% vs 5%).
 
-### Rank #3: Adyar Canal Bank (Ward 174) (`Z3`) — Score 13.2/100
+### Rank #3: Adyar Canal Bank (Ward 174) (`Z3`) — Score 13.2/100 [Needs Human Review]
 - **Accessibility:** `accessible` | **Nearest Facility:** Adyar Corporation Relief Centre (83 m)
 - **Score Breakdown:** People `0.0`, Vulnerability `0.0`, Flood `2.75`, Inaccessibility `2.25`
 - **Evidence IDs:** SAR_FLOOD_MASK
@@ -35,7 +35,7 @@
 - **Rationale:** Adyar Canal Bank (Ward 174) (Z3) scored 13.2/100 with 0 detected people, 5% flood coverage (severity 1/4), and accessible road access from Adyar Corporation Relief Centre (evidence: SAR_FLOOD_MASK).
 - **Comparative Ranking:** Ranked +8.1 pts above Saidapet Corridor (Ward 140) (Z4) due to higher combined people count (0 vs 0) and flood impact (5% vs 0%).
 
-### Rank #4: Saidapet Corridor (Ward 140) (`Z4`) — Score 5.1/100
+### Rank #4: Saidapet Corridor (Ward 140) (`Z4`) — Score 5.1/100 [Needs Human Review]
 - **Accessibility:** `accessible` | **Nearest Facility:** Velachery Government Hospital (59 m)
 - **Score Breakdown:** People `0.0`, Vulnerability `0.0`, Flood `0.0`, Inaccessibility `2.25`
 - **Evidence IDs:** DET_0108, DET_0342

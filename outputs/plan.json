@@ -1,8 +1,8 @@
 {
   "mission_id": "CHENNAI_MICHAUNG_2023",
-  "generated_utc": "2026-12-01T05:58:09.697266Z",
+  "generated_utc": "2026-12-01T06:56:01.233610Z",
   "model_used": "gemini-3.8-flash",
-  "offline_fallback_used": false,
+  "offline_fallback_used": true,
   "summary": "Assessed 4 zones across 34 tracked UAV detections. Top priority: Velachery (Ward 177) (64.7/100).",
   "total_people_detected": 9,
   "total_vehicles_detected": 19,
@@ -195,7 +195,7 @@
       "evidence_ids": [],
       "rationale": "Adyar Canal Bank (Ward 174) (Z3) scored 13.2/100 with 0 detected people, 5% flood coverage (severity 1/4), and accessible road access from Adyar Corporation Relief Centre (evidence: SAR_FLOOD_MASK).",
       "why_ranked_above_next": "Ranked +8.1 pts above Saidapet Corridor (Ward 140) (Z4) due to higher combined people count (0 vs 0) and flood impact (5% vs 0%).",
-      "needs_human_review": false
+      "needs_human_review": true
     },
     {
       "rank": 4,
@@ -253,7 +253,7 @@
       ],
       "rationale": "Saidapet Corridor (Ward 140) (Z4) scored 5.1/100 with 0 detected people, 0% flood coverage (severity 0/4), and accessible road access from Velachery Government Hospital (evidence: DET_0108, DET_0342).",
       "why_ranked_above_next": null,
-      "needs_human_review": false
+      "needs_human_review": true
     }
   ]
 }

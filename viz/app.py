@@ -36,6 +36,8 @@ async def security_and_rate_limit_middleware(request: Request, call_next: Any) -
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self' https://unpkg.com https://*.tile.openstreetmap.org https://server.arcgisonline.com; "
         "script-src 'self' 'unsafe-inline' https://unpkg.com; "

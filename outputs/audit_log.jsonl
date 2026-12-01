@@ -7,3 +7,4 @@
 {"timestamp_utc": "2026-12-01T05:10:01.840873Z", "zone_id": "Z1", "rank": 1, "decision": "approved", "reason": "Confirmed by UAV", "reviewer": "operator"}
 {"timestamp_utc": "2026-12-01T05:10:40.572661Z", "zone_id": "Z1", "rank": 1, "decision": "approved", "reason": "Confirmed by UAV", "reviewer": "operator"}
 {"timestamp_utc": "2026-12-01T05:30:24.162294Z", "zone_id": "Z1", "rank": 1, "decision": "approved", "reason": "Confirmed by UAV", "reviewer": "operator"}
+{"timestamp_utc": "2026-12-01T06:56:01.485492Z", "zone_id": "Z1", "rank": 1, "decision": "approved", "reason": "Confirmed by UAV", "reviewer": "operator"}

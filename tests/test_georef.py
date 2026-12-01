@@ -146,3 +146,42 @@ def test_position_adapter_and_android_gnss_importer(tmp_path: Path) -> None:
     assert len(lms) == 1
     assert lms[0].gnss_constellation == "GPS+GLONASS"
     assert lms[0].source == "android_gnss_log"
+
+
+def test_real_sar_tile_iou_and_edge_bench(tmp_path: Path) -> None:
+    import json
+
+    import numpy as np
+
+    from config import get_config
+    from eval.degradation import run_degradation_suite
+    from eval.edge_bench import run_single_benchmark
+
+    pre = np.full((32, 32), -9.0, dtype=np.float32)
+    post = pre.copy()
+    post[8:24, 8:24] = -20.0
+    label = np.zeros((32, 32), dtype=np.float32)
+    label[8:24, 8:24] = 1.0
+    np.save(tmp_path / "s1_pre.npy", pre)
+    np.save(tmp_path / "s1_post.npy", post)
+    np.save(tmp_path / "nrsc_ndem_flood.npy", label)
+    (tmp_path / "bounds.json").write_text(
+        json.dumps({"min_lat": 12.9, "max_lat": 13.0, "min_lon": 80.2, "max_lon": 80.3}),
+        encoding="utf-8",
+    )
+    res = evaluate_real_sar_tile(tmp_path)
+    assert res["available"] is True
+    assert res["nrsc_ndem_iou"] > 0.85
+
+    cfg = get_config()
+    sample = cfg.data_dir / "sample"
+    bench = run_single_benchmark(sample / "uav_mission.mp4", threads=2, include_tracking_and_georef=False, max_frames=5)
+    assert bench["fps"] > 0
+
+    from run_pipeline import load_telemetry
+
+    intr = CameraIntrinsics.model_validate_json((sample / "camera_intrinsics.json").read_text())
+    telems, _ = load_telemetry(sample / "telemetry.csv")
+    lms = [LandmarkPoint.model_validate(x) for x in json.loads((sample / "landmarks.json").read_text())]
+    deg = run_degradation_suite(sample / "uav_mission.mp4", sample / "gt_annotations.json", intr, telems, lms)
+    assert len(deg) == 5
